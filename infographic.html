@@ -52,6 +52,175 @@
     <!-- หัวข้อหน้า -->
     <div class="text-center mb-4">
       <h1 class="h3 fw-bold text-dark mb-1">
+        <i class="fa-solid fa-image text-primary me-2"></i>สิ่งน่ารู้ เกี่ยวกับฟาร์ม
+      </h1>
+      
+    </div>
+
+    <!-- รายการ Infographic จาก infographics.json -->
+    <div id="infographic-list" class="row g-4 pb-4 justify-content-center"></div>
+
+  </div>
+
+  <!-- Bootstrap 5 JS (สำหรับเมนูแฮมเบอร์เกอร์ใน nav.html) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    fetch('nav.html', { cache: 'no-store' })
+      .then((res) => res.text())
+      .then((html) => {
+        const placeholder = document.getElementById('navigation-placeholder');
+        placeholder.innerHTML = html;
+        placeholder.querySelectorAll('a.nav-link').forEach((link) => {
+          if (link.getAttribute('href') === 'infographic.html') {
+            link.classList.add('active', 'fw-semibold');
+            link.setAttribute('aria-current', 'page');
+          }
+        });
+      })
+      .catch((err) => console.error('Error loading nav:', err));
+
+    const FALLBACK_INFOGRAPHICS = [
+      {
+        id: 'info-001',
+        title: 'Infographic ประจำฟาร์ม',
+        category: 'info',
+        summary: 'แนะนำ sarn-fun rabbit land',
+        image: 'images/infographics/landing.jpeg'
+      },
+      {
+        id: 'info-002',
+        title: 'หลักการ Rabbitland',
+        category: 'principle',
+        summary: 'อธิบายหลักการ',
+        image: 'images/infographics/principle.png'
+      }
+    ];
+
+    function escapeHtml(value = '') {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function renderInfographics() {
+      const container = document.getElementById('infographic-list');
+      let items = FALLBACK_INFOGRAPHICS;
+
+      try {
+        const res = await fetch('./infographics.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) items = data;
+        }
+      } catch (_) {}
+
+      container.innerHTML = items.map((item, idx) => {
+        const colClass = 'col-12';
+        const imgPath = item.image || '';
+        const title = escapeHtml(item.title || 'Infographic');
+        const category = escapeHtml(item.category || '');
+        const summary = escapeHtml(item.summary || '');
+        const missingId = `missing-${escapeHtml(item.id || idx)}`;
+
+        return `
+          <div class="${colClass}">
+            <div class="card info-card shadow-sm h-100">
+              ${imgPath ? `
+                <img
+                  src="${escapeHtml(imgPath)}"
+                  alt="${title}"
+                  class="info-img"
+                  onerror="this.style.display='none'; document.getElementById('${missingId}').classList.remove('d-none');"
+                >
+                <div id="${missingId}" class="missing-box d-none">
+                  <i class="fa-regular fa-image fa-2x mb-2"></i>
+                  <p class="mb-0 small">ยังไม่มีไฟล์ <code>${escapeHtml(imgPath)}</code></p>
+                </div>
+              ` : `
+                <div class="missing-box">
+                  <i class="fa-regular fa-image fa-2x mb-2"></i>
+                  <p class="mb-0 small">ยังไม่ได้ระบุไฟล์รูปใน infographics.json</p>
+                </div>
+              `}
+              <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <h2 class="h6 fw-bold mb-0">${title}</h2>
+                  ${category ? `<span class="badge text-bg-light border text-secondary">${category}</span>` : ''}
+                </div>
+                <p class="small text-muted flex-grow-1 mb-3">${summary}</p>
+                ${imgPath ? `
+                  <a href="${escapeHtml(imgPath)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary rounded-pill align-self-start px-3">
+                    <i class="fa-solid fa-up-right-from-square me-1"></i> เปิดรูปเต็มจอ
+                  </a>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderInfographics();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infographic — sarn-fun rabbit land</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(180deg, #f3f9ff 0%, #f4f7f6 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .info-card {
+      border: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .info-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0.75rem 1.5rem rgba(13, 110, 253, 0.12) !important;
+    }
+    .info-img {
+      display: block;
+      margin: 0 auto;
+      width: 100%;
+      height: auto;
+      max-height: 85vh;
+      object-fit: contain;
+      background: #f8fafc;
+    }
+    .missing-box {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: #6c757d;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <!-- แถบเมนูกลางแบบติดขอบบน (โหลดจาก nav.html) -->
+  <div id="navigation-placeholder" class="sticky-top"></div>
+
+  <div class="container py-4" style="max-width: 960px;">
+
+    <!-- หัวข้อหน้า -->
+    <div class="text-center mb-4">
+      <h1 class="h3 fw-bold text-dark mb-1">
         <i class="fa-solid fa-image text-primary me-2"></i>สิ่งน่ารูป เกี่ยวกับฟาร์ม
       </h1>
       <p class="text-muted small mb-0">
