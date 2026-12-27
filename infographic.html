@@ -27,8 +27,11 @@
       box-shadow: 0 0.75rem 1.5rem rgba(13, 110, 253, 0.12) !important;
     }
     .info-img {
+      display: block;
+      margin: 0 auto;
       width: 100%;
-      max-height: 520px;
+      height: auto;
+      max-height: 85vh;
       object-fit: contain;
       background: #f8fafc;
     }
@@ -41,15 +44,15 @@
   </style>
 </head>
 <body>
-  <div class="container py-3" style="max-width: 960px;">
+  <!-- แถบเมนูกลางแบบติดขอบบน (โหลดจาก nav.html) -->
+  <div id="navigation-placeholder" class="sticky-top"></div>
 
-    <!-- แถบเมนูกลาง (nav.html) -->
-    <div id="navigation-placeholder"></div>
+  <div class="container py-4" style="max-width: 960px;">
 
     <!-- หัวข้อหน้า -->
     <div class="text-center mb-4">
       <h1 class="h3 fw-bold text-dark mb-1">
-        <i class="fa-solid fa-image text-primary me-2"></i>Infographic ฟาร์มและการดูแลกระต่าย
+        <i class="fa-solid fa-image text-primary me-2"></i>สิ่งน่ารูป เกี่ยวกับฟาร์ม
       </h1>
       <p class="text-muted small mb-0">
         sarn-fun rabbit land — กดเปิดรูปเต็มจอเพื่อซูมอ่านบนมือถือได้สะดวก
@@ -57,7 +60,7 @@
     </div>
 
     <!-- รายการ Infographic จาก infographics.json -->
-    <div id="infographic-list" class="row g-4 pb-4"></div>
+    <div id="infographic-list" class="row g-4 pb-4 justify-content-center"></div>
 
   </div>
 
@@ -72,7 +75,8 @@
         placeholder.innerHTML = html;
         placeholder.querySelectorAll('a.nav-link').forEach((link) => {
           if (link.getAttribute('href') === 'infographic.html') {
-            link.classList.add('active');
+            link.classList.add('active', 'fw-semibold');
+            link.setAttribute('aria-current', 'page');
           }
         });
       })
@@ -84,7 +88,7 @@
         title: 'Infographic ประจำฟาร์ม',
         category: 'info',
         summary: 'แนะนำ sarn-fun rabbit land',
-        image: 'images/infographics/sfrl.png'
+        image: 'images/infographics/landing.jpeg'
       },
       {
         id: 'info-002',
@@ -116,7 +120,7 @@
       } catch (_) {}
 
       container.innerHTML = items.map((item, idx) => {
-        const colClass = idx === 0 ? 'col-12' : 'col-12 col-md-6';
+        const colClass = 'col-12';
         const imgPath = item.image || '';
         const title = escapeHtml(item.title || 'Infographic');
         const category = escapeHtml(item.category || '');

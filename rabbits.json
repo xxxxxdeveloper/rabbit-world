@@ -1,8 +1,8 @@
 [
   {
     "id": "rb-001",
-    "name": "น้อง 001",
-    "breed": "MU mix unknow",
+    "name": "โคนี่",
+    "breed": "ND เนเธอร์แลนด์",
     "gender": "-",
     "color": "-",
     "motto": "พร้อมโชว์ตัวบน rabbit-world",
@@ -10,11 +10,11 @@
   },
   {
     "id": "rb-002",
-    "name": "น้อง 002",
-    "breed": "MU mix unknow",
+    "name": "มีมี่",
+    "breed": "TH ไทย",
     "gender": "-",
     "color": "-",
-    "motto": "พร้อมโชว์ตัวบน rabbit-world",
+    "motto": "สวยใส ไม่เกรงใจใคร",
     "card_image": "images/cards/rb002.jpg"
   }
 ]

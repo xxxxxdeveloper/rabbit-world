@@ -3,55 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>sarn-fun rabbit land</title>
+  <title>แนะนำฟาร์ม — sarn-fun rabbit land</title>
+
+  <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome 6 Icons -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+
   <style>
     body {
       background: linear-gradient(180deg, #f3f9ff 0%, #f4f7f6 100%);
       min-height: 100vh;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    .rabbit-card {
+    .farm-card {
       border: 0;
       border-radius: 1rem;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.06);
     }
-    .rabbit-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 0.75rem 1.5rem rgba(13, 110, 253, 0.12) !important;
-    }
-    .rabbit-img {
-      width: 100%;
-      height: auto;
-      max-height: 420px;
-      object-fit: contain;
-      background: #f8fafc;
-    }
-    .single-view .rabbit-img {
-      max-height: 75vh;
+    .farm-banner {
+      background: linear-gradient(135deg, #0d6efd 0%, #3b9dff 100%);
+      color: #fff;
+      border-radius: 1rem;
     }
   </style>
 </head>
 <body>
-  <div class="container py-3" style="max-width: 960px;">
+  <!-- แถบเมนูกลางแบบติดขอบบน (โหลดจาก nav.html) -->
+  <div id="navigation-placeholder" class="sticky-top"></div>
 
-    <!-- แถบเมนูกลางแบบแฮมเบอร์เกอร์ (โหลดจาก nav.html) -->
-    <div id="navigation-placeholder"></div>
+  <div class="container py-4" style="max-width: 960px;">
 
-    <div class="text-center mb-4">
-      <h1 class="h3 fw-bold mb-1">sarn-fun rabbit land</h1>
-      <p class="text-muted small mb-0" id="subtitle">สมุดรูปกระต่ายสำหรับสแกน QR Code</p>
+    <!-- ส่วนหัวแนะนำฟาร์ม -->
+    <div class="farm-banner p-4 mb-4 shadow-sm">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+          <span class="badge text-bg-light text-primary rounded-pill mb-2">
+            <i class="fa-solid fa-paw me-1"></i> Rabbit World Showcase
+          </span>
+          <h1 class="h3 fw-bold mb-1">sarn-fun rabbit land</h1>
+          <p class="mb-0 opacity-75">
+            ฟาร์มกระต่ายและพื้นที่เรียนรู้ — หน้าแนะนำแบบชั่วคราวสำหรับสแกน QR Code ดูข้อมูล
+          </p>
+        </div>
+        <a href="rabbit.html" class="btn btn-light btn-sm rounded-pill px-3 fw-semibold text-primary">
+          <i class="fa-solid fa-qrcode me-1"></i> ดูรายชื่อกระต่าย
+        </a>
+      </div>
     </div>
 
-    <div id="back-wrap" class="text-center mb-3 d-none">
-      <a href="index.html" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-        <i class="fa-solid fa-arrow-left me-1"></i> ดูกระต่ายทั้งหมด
-      </a>
+    <!-- ข้อมูลหลักของฟาร์ม -->
+    <div class="row g-4">
+      <div class="col-12 col-md-7">
+        <div class="card farm-card h-100">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-bold text-primary mb-3">
+              <i class="fa-solid fa-circle-info me-2"></i>เกี่ยวกับฟาร์ม
+            </h2>
+            <p class="text-muted mb-3">
+              <strong>sarn-fun rabbit land</strong> ตั้งอยู่ที่อำเภอปลาปาก จังหวัดนครพนม
+              จัดทำหน้าเว็บชุดนี้ขึ้นเพื่อใช้แนะนำน้องกระต่ายและเปิดดูข้อมูลผ่าน QR Code
+              ได้ทั้งในและนอกฟาร์ม โดยไม่ต้องพึ่งระบบหลังบ้านที่ซับซ้อน
+            </p>
+            <ul class="list-unstyled small text-muted mb-0">
+              <li class="mb-2">
+                <i class="fa-solid fa-location-dot text-danger me-2"></i>
+                <strong>พื้นที่:</strong> ปลาปาก, นครพนม
+              </li>
+              <li class="mb-2">
+                <i class="fa-solid fa-user text-primary me-2"></i>
+                <strong>ผู้ดูแล:</strong> สาน
+              </li>
+              <li class="mb-0">
+                <i class="fa-solid fa-seedling text-success me-2"></i>
+                <strong>แนวทาง:</strong> ดูแลด้วยความใส่ใจ เตรียมต่อยอดสู่ rabbitworld cloud ในอนาคต
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-5">
+        <div class="card farm-card h-100">
+          <div class="card-body p-4 d-flex flex-column">
+            <h2 class="h5 fw-bold text-primary mb-3">
+              <i class="fa-solid fa-compass me-2"></i>ทางลัดในเว็บ
+            </h2>
+            <div class="d-grid gap-2 mb-3">
+              <a href="rabbit.html" class="btn btn-primary rounded-pill">
+                <i class="fa-solid fa-carrot me-1"></i> กระต่ายในฟาร์ม
+              </a>
+              <a href="infographic.html" class="btn btn-outline-primary rounded-pill">
+                <i class="fa-solid fa-circle-info me-1"></i> ข้อมูลทั่วไป &amp; Infographic
+              </a>
+            </div>
+            <p class="small text-muted mt-auto mb-0">
+              สแกน QR Code ประจำกรงเพื่อเปิดดูการ์ดประจำตัวน้องกระต่ายแต่ละตัวได้ทันที
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div id="rabbit-list" class="row g-4 justify-content-center pb-4"></div>
   </div>
 
   <!-- Bootstrap 5 JS (สำหรับปุ่มแฮมเบอร์เกอร์ใน nav.html) -->
@@ -66,77 +119,12 @@
         placeholder.innerHTML = html;
         placeholder.querySelectorAll("a.nav-link").forEach((link) => {
           if (link.getAttribute("href") === "index.html") {
-            link.classList.add("active");
+            link.classList.add("active", "fw-semibold");
+            link.setAttribute("aria-current", "page");
           }
         });
       })
       .catch((err) => console.error("Error loading nav:", err));
-
-    const FALLBACK_RABBITS = [
-      {
-        id: "rb-001",
-        name: "ตัวอย่างกระต่าย",
-        breed: "MU mix unknow",
-        gender: "-",
-        color: "-",
-        motto: "เปลี่ยนรูปได้ที่ images/cards/rb-001.png",
-        card_image: "images/cards/rb-001.png"
-      }
-    ];
-
-    async function render() {
-      const targetId = new URLSearchParams(location.search).get("id");
-      const container = document.getElementById("rabbit-list");
-      const backWrap = document.getElementById("back-wrap");
-      const subtitle = document.getElementById("subtitle");
-
-      let list = FALLBACK_RABBITS;
-      try {
-        const res = await fetch("./rabbits.json", { cache: "no-store" });
-        if (res.ok) list = await res.json();
-      } catch (_) {}
-
-      const items = targetId ? list.filter((r) => r.id === targetId) : list;
-      if (targetId) {
-        backWrap.classList.remove("d-none");
-        subtitle.textContent = "โปรไฟล์ประจำตัวน้องกระต่าย";
-      }
-
-      if (!items.length) {
-        container.innerHTML = `<div class="col-12 text-center text-muted">ไม่พบข้อมูลกระต่ายรหัสนี้</div>`;
-        return;
-      }
-
-      const colClass = targetId ? "col-12 col-md-7 single-view" : "col-12 col-sm-6 col-lg-4";
-      container.innerHTML = items.map((r) => {
-        const imgSrc = r.card_image || r.photo_url || "";
-        return `
-          <div class="${colClass}">
-            <div class="card rabbit-card shadow-sm h-100">
-              ${imgSrc ? `<img src="${imgSrc}" alt="${r.name}" class="rabbit-img" onerror="this.style.display='none'">` : ""}
-              <div class="card-body d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h2 class="h5 fw-bold mb-0">${r.name}</h2>
-                  <span class="badge text-bg-light border text-secondary">${r.id}</span>
-                </div>
-                <p class="small text-muted mb-1">
-                  <strong>พันธุ์:</strong> ${r.breed || "MU mix unknow"}
-                  ${r.gender ? ` | <strong>เพศ:</strong> ${r.gender}` : ""}
-                </p>
-                ${r.color ? `<p class="small text-muted mb-1"><strong>สี:</strong> ${r.color}</p>` : ""}
-                ${r.motto ? `<p class="small flex-grow-1 mb-3">${r.motto}</p>` : `<div class="flex-grow-1"></div>`}
-                ${!targetId ? `
-                  <a href="?id=${encodeURIComponent(r.id)}" class="btn btn-primary btn-sm rounded-pill w-100">
-                    <i class="fa-solid fa-qrcode me-1"></i> ลิงก์ QR รายตัว
-                  </a>
-                ` : ""}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-    render();
   </script>
 </body>
 </html>
