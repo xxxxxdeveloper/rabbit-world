@@ -1,18 +1,36 @@
-<nav class="navbar navbar-expand navbar-dark bg-primary rounded-4 shadow-sm px-3 py-2 mb-4">
+<nav class="navbar navbar-expand-md navbar-dark bg-primary rounded-4 shadow-sm px-3 py-2 mb-4">
   <div class="container-fluid px-0">
-    <a class="navbar-brand fw-bold d-none d-sm-inline-flex align-items-center" href="index.html">
+    <!-- ชื่อแบรนด์ฝั่งซ้าย -->
+    <a class="navbar-brand fw-bold d-inline-flex align-items-center" href="index.html">
       <i class="fa-solid fa-paw me-2"></i>Rabbit World
     </a>
-    <div class="navbar-nav flex-row flex-wrap gap-2 gap-sm-3 ms-sm-auto">
-      <a class="nav-link fw-semibold px-2" href="index.html">
-        <i class="fa-solid fa-house me-1"></i> กระต่าย
-      </a>
-      <a class="nav-link fw-semibold px-2" href="infographic.html">
-        <i class="fa-solid fa-image me-1"></i> Infographic
-      </a>
-      <a class="nav-link fw-semibold px-2" href="rabbitland.html">
-        <i class="fa-solid fa-store me-1"></i> แนะนำฟาร์ม
-      </a>
+
+    <!-- ปุ่มแฮมเบอร์เกอร์ (แสดงเฉพาะจอมือถือ/จอเล็ก) -->
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#rabbitNavMenu"
+      aria-controls="rabbitNavMenu"
+      aria-expanded="false"
+      aria-label="เปิดเมนู"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- รายการเมนู (พับเก็บได้บนมือถือ กางออกปกติบนคอม) -->
+    <div class="collapse navbar-collapse" id="rabbitNavMenu">
+      <div class="navbar-nav ms-auto gap-1 gap-md-2 pt-2 pt-md-0">
+        <a class="nav-link fw-semibold px-2" href="index.html">
+          <i class="fa-solid fa-house me-1"></i> กระต่าย
+        </a>
+        <a class="nav-link fw-semibold px-2" href="infographic.html">
+          <i class="fa-solid fa-image me-1"></i> Infographic
+        </a>
+        <a class="nav-link fw-semibold px-2" href="rabbitland.html">
+          <i class="fa-solid fa-store me-1"></i> แนะนำฟาร์ม
+        </a>
+      </div>
     </div>
   </div>
 </nav>
