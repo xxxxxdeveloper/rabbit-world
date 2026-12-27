@@ -1,4 +1,3 @@
-# rabbit-world
 # rabbit-world — sarn-fun rabbit land
 
 เว็บแนะนำกระต่ายแบบชั่วคราว (Static Site) สำหรับเปิดดูข้อมูลและสแกน **QR Code** ทั้งในและนอกฟาร์ม ก่อนต่อยอดไปสู่ **rabbitworld cloud** ในอนาคต
@@ -15,7 +14,7 @@
 rabbit-world/
 ├── index.html          # หน้าหลัก: แสดงการ์ดกระต่ายทั้งหมด + รองรับเปิดรายตัวด้วย ?id=...
 ├── infographic.html    # หน้าโชว์รูป Infographic ฟาร์มและการดูแลกระต่าย
-├── owner.html          # หน้าแนะนำฟาร์ม sarn-fun rabbit land และข้อมูลติดต่อ
+├── rabbitland.html     # หน้าแนะนำฟาร์ม sarn-fun rabbit land และข้อมูลติดต่อ
 ├── nav.html            # (ไฟล์เดิม) แถบเมนูนำทาง
 ├── rabbits.json        # ข้อมูลกระต่ายทั้งหมด (id, ชื่อ, สายพันธุ์, รูป, บันทึก)
 ├── images/             # รูปกระต่าย (เช่น rb-001.jpg) และ infographic-farm.png
