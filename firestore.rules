@@ -1,0 +1,232 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: rabbits
+// Document ID: {docId} (e.g., "sarn-fun:rb-001", must match field `id`)
+// Fields:
+//   - id: string (required, 1..80 chars, immutable, equals docId)
+//   - farm_id: string (required, 1..40 chars)
+//   - rabbit_id: string (required, 1..40 chars)
+//   - name: string (required, 1..100 chars)
+//   - breed_enum: string (required, enum of known breed codes)
+//   - gender: string (required, enum: '-', 'ผู้', 'เมีย', 'M', 'F', 'UNKNOWN')
+//   - birth_date: string (required, "" or YYYY-MM-DD format, max 10 chars)
+//   - color_group: string (optional, max 30 chars)
+//   - color_enum: string (required, 1..40 chars)
+//   - pattern_group: string (optional, max 30 chars)
+//   - pattern_enums: list<string> (required, max 15 items)
+//   - motto: string (required, 0..300 chars)
+//   - microchip: string (required, 0..30 chars)
+//   - price: map (required, keys: amount, currency, status)
+//       - amount: number (0..10000000) or null
+//       - currency: string (1..10 chars)
+//       - status: string (enum: FOR_SALE, NOT_FOR_SALE, RESERVED, CONTACT)
+//   - special_traits: list<string> (required, max 20 items)
+//   - temperament: list<string> (required, max 20 items)
+//   - diet: map (required, keys: staple, treats, notes)
+//       - staple: string (0..300 chars)
+//       - treats: list<string> (max 20 items)
+//       - notes: string (0..500 chars)
+//   - qr_code: map (required, keys: target_url, image_url)
+//       - target_url: string (0..300 chars, empty or http(s)://...)
+//       - image_url: string (0..300 chars)
+//   - card_image: string (required, 0..300 chars path/URL or data:image/...;base64 up to 500000 chars)
+//   - source_type: string (required, enum: firestore_admin, mockup_static)
+//   - visibility: string (required, enum: public, private)
+//   - created_by: string (required, 1..128 chars, immutable, equals auth.uid on create)
+//   - created_at: timestamp (required, immutable, equals request.time on create)
+//   - updated_at: timestamp (required, equals request.time on create/update)
+//
+// Access Pattern:
+//   - Public visitors (unauthenticated) may read ONLY documents where
+//     `visibility == 'public'` (no PII is stored in `rabbits`).
+//   - Farm admin (verified Google account matching owner email) has full
+//     read/create/update/delete access, subject to strict schema validation.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isFarmAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'xxxxx.developer@gmail.com';
+    }
+
+    function uidUnchanged() {
+      return isOwner(request.resource.data.created_by);
+    }
+
+    function uidNotModified() {
+      return request.resource.data.created_by == resource.data.created_by;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidUrlOrEmpty(url) {
+      return url is string &&
+        url.size() <= 300 &&
+        (url == '' || url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidBirthDate(val) {
+      return val is string &&
+        (val == '' || val.matches('^\\d{4}-\\d{2}-\\d{2}$'));
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list && listVal.size() <= maxItems;
+    }
+
+    function isValidMap(mapData, allowedKeys) {
+      return mapData is map &&
+        mapData.keys().hasOnly(allowedKeys) &&
+        mapData.keys().hasAll(allowedKeys);
+    }
+
+    function isValidCardImage(val) {
+      return val is string && (
+        val.size() <= 300 ||
+        (val.matches('^data:image/(jpeg|jpg|png|webp);base64,.*') && val.size() <= 500000)
+      );
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidBreed(code) {
+      return code in [
+        'HL', 'ND', 'MR', 'ML', 'LH', 'DH', 'DT', 'AF', 'JW',
+        'FG', 'FL', 'CA', 'NZ', 'TI', 'GC', 'RX', 'ST', 'MU'
+      ];
+    }
+
+    function isValidPrice(price) {
+      return isValidMap(price, ['amount', 'currency', 'status']) &&
+        (price.amount == null || (price.amount is number && price.amount >= 0 && price.amount <= 10000000)) &&
+        isValidString(price.currency, 1, 10) &&
+        price.status in ['FOR_SALE', 'NOT_FOR_SALE', 'RESERVED', 'CONTACT'];
+    }
+
+    function isValidDiet(diet) {
+      return isValidMap(diet, ['staple', 'treats', 'notes']) &&
+        isValidString(diet.staple, 0, 300) &&
+        isValidStringList(diet.treats, 20) &&
+        isValidString(diet.notes, 0, 500);
+    }
+
+    function isValidQrCode(qr) {
+      return isValidMap(qr, ['target_url', 'image_url']) &&
+        isValidUrlOrEmpty(qr.target_url) &&
+        isValidString(qr.image_url, 0, 300);
+    }
+
+    function isValidRabbit(data, docId) {
+      return hasOnlyAllowedFields([
+          'id', 'farm_id', 'rabbit_id', 'name', 'breed_enum', 'gender',
+          'birth_date', 'color_group', 'color_enum', 'pattern_group',
+          'pattern_enums', 'motto', 'microchip', 'price', 'special_traits',
+          'temperament', 'diet', 'qr_code', 'card_image', 'source_type',
+          'visibility', 'created_by', 'created_at', 'updated_at'
+        ]) &&
+        hasRequiredFields([
+          'id', 'farm_id', 'rabbit_id', 'name', 'breed_enum', 'gender',
+          'birth_date', 'color_enum', 'pattern_enums', 'motto', 'microchip',
+          'price', 'special_traits', 'temperament', 'diet', 'qr_code',
+          'card_image', 'source_type', 'visibility', 'created_by',
+          'created_at', 'updated_at'
+        ]) &&
+        isValidString(data.id, 1, 80) &&
+        data.id == docId &&
+        isValidString(data.farm_id, 1, 40) &&
+        isValidString(data.rabbit_id, 1, 40) &&
+        isValidString(data.name, 1, 100) &&
+        isValidBreed(data.breed_enum) &&
+        data.gender in ['-', 'ผู้', 'เมีย', 'M', 'F', 'UNKNOWN'] &&
+        isValidBirthDate(data.birth_date) &&
+        isValidOptionalString(data, 'color_group', 30) &&
+        isValidString(data.color_enum, 1, 40) &&
+        isValidOptionalString(data, 'pattern_group', 30) &&
+        isValidStringList(data.pattern_enums, 15) &&
+        isValidString(data.motto, 0, 300) &&
+        isValidString(data.microchip, 0, 30) &&
+        isValidPrice(data.price) &&
+        isValidStringList(data.special_traits, 20) &&
+        isValidStringList(data.temperament, 20) &&
+        isValidDiet(data.diet) &&
+        isValidQrCode(data.qr_code) &&
+        isValidCardImage(data.card_image) &&
+        data.source_type in ['firestore_admin', 'mockup_static'] &&
+        data.visibility in ['public', 'private'] &&
+        isValidString(data.created_by, 1, 128) &&
+        data.created_at is timestamp &&
+        data.updated_at is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /rabbits/{docId} {
+      // Public showcase pages may read only public rabbit cards; admin may read all
+      allow read: if resource.data.visibility == 'public' || isFarmAdmin();
+
+      // Only verified farm admin can create, with full schema & timestamp checks
+      allow create: if isFarmAdmin() &&
+        uidUnchanged() &&
+        isValidRabbit(request.resource.data, docId) &&
+        request.resource.data.created_at == request.time &&
+        request.resource.data.updated_at == request.time;
+
+      // Only verified farm admin can update, preserving immutable fields
+      allow update: if isFarmAdmin() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'created_by', 'created_at']) &&
+        isValidRabbit(request.resource.data, docId) &&
+        request.resource.data.updated_at == request.time;
+
+      // Only verified farm admin can delete
+      allow delete: if isFarmAdmin();
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ค้นหากระต่าย / Scan Microchip — sarn-fun rabbit land</title>
+  <!-- Bootstrap 5 CSS & Font Awesome สำหรับแถบเมนู nav.html -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="swipe_navigation.css?v=20261230c" rel="stylesheet">
+  <!-- ใช้ไลบรารีสร้าง QR Code (defer) ส่วน html5-qrcode โหลดแบบ lazy เฉพาะตอนเปิดกล้อง -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #f3f9ff 0%, #f4f7f6 100%);
+      color: #1e293b;
+    }
+    .scan-wrap {
+      max-width: 560px;
+      margin: 22px auto;
+      padding: 0 14px 36px;
+      text-align: center;
+    }
+    .search-hero-icon {
+      display: block;
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+      margin: 0 auto 14px;
+      filter: drop-shadow(0 6px 14px rgba(13, 110, 253, 0.14));
+      user-select: none;
+    }
+    /* โครงสร้าง UI แบบใหม่: กล่องค้นหาซ้าย + แคปซูลสแกน QR ขวา */
+    .search-dock {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 10px;
+    }
+    .search-main-card {
+      flex: 1;
+      min-width: 0;
+      background: #cfd6de;
+      border-radius: 26px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .search-mode-select {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background-color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      padding: 10px 34px 10px 12px;
+      text-align: center;
+      text-align-last: center;
+      cursor: pointer;
+    }
+    .search-mode-select:focus {
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.18);
+    }
+    .search-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .scan-input {
+      width: 100%;
+      height: 44px;
+      padding: 8px 40px 8px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      box-sizing: border-box;
+      text-align: center;
+      letter-spacing: 1px;
+      color: #0f172a;
+      background: #8cc2eb;
+      border: 2px solid transparent;
+      border-radius: 999px;
+      outline: none;
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .scan-input::placeholder {
+      color: rgba(15, 23, 42, 0.62);
+      font-size: 13.5px;
+      letter-spacing: normal;
+    }
+    .scan-input.text-mode {
+      letter-spacing: normal;
+    }
+    .scan-input:focus {
+      background: #a5d0f2;
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.16);
+    }
+    .pill-clear-btn {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .pill-clear-btn:hover {
+      background: rgba(15, 23, 42, 0.12);
+      color: #0f172a;
+    }
+    .pill-clear-btn:active {
+      transform: translateY(-50%) scale(0.92);
+    }
+    .search-icon-btn {
+      flex-shrink: 0;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+    .search-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.55);
+      transform: scale(1.06);
+    }
+    .search-icon-btn:active {
+      transform: scale(0.95);
+    }
+    /* แคปซูลแนวตั้งด้านขวา: บน = ภาพอธิบาย, ล่าง = ปุ่มเปิดกล้องสแกน QR */
+    .qr-side-pill {
+      flex-shrink: 0;
+      width: 86px;
+      background: #cfd6de;
+      border-radius: 26px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .qr-guide-visual {
+      width: 56px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+      pointer-events: none;
+      user-select: none;
+    }
+    .qr-camera-btn {
+      width: 56px;
+      height: 52px;
+      padding: 6px;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.6);
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      transition: background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .qr-camera-btn:hover {
+      background: #ffffff;
+      color: #0d6efd;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+    }
+    .qr-camera-btn:active {
+      transform: scale(0.95);
+    }
+    #qr-reader-region {
+      width: 100%;
+      min-height: 240px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f172a;
+    }
+    #qr-reader-region video {
+      border-radius: 14px;
+      object-fit: cover;
+    }
+    .camera-status-msg {
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    @media (max-width: 420px) {
+      .search-dock {
+        gap: 8px;
+      }
+      .search-main-card {
+        padding: 12px 10px;
+        border-radius: 22px;
+      }
+      .search-mode-select {
+        font-size: 13px;
+        padding: 9px 28px 9px 10px;
+      }
+      .qr-side-pill {
+        width: 74px;
+        padding: 10px 8px;
+        border-radius: 22px;
+      }
+      .qr-guide-visual {
+        width: 48px;
+        height: 42px;
+      }
+      .qr-camera-btn {
+        width: 48px;
+        height: 46px;
+      }
+    }
+    #db-status {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 10px;
+    }
+    #message {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+    #message.error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    #message.service-error {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 18px;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      display: none;
+    }
+    .preview-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+    .rabbit-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .rabbit-meta {
+      font-size: 14px;
+      color: #475569;
+      margin: 4px 0;
+    }
+    .chip-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-family: monospace;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 999px;
+    }
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+    }
+    .source-badge.is-qr {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+    .source-badge.is-microchip {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin: 16px 0 10px;
+    }
+    #multi-result {
+      margin-top: 18px;
+      display: none;
+      text-align: left;
+    }
+    .multi-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .match-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .match-thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+    .match-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .match-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .match-sub {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .match-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <!-- แถบเมนูกลางแบบติดขอบบน (โหลดจาก nav.html) -->
+  <div id="navigation-placeholder" class="sticky-top"></div>
+
+  <div class="scan-wrap">
+    <img src="images/assets/rabbit_search_magnifier.gif" alt="ค้นหากระต่าย" class="search-hero-icon">
+
+    <div class="search-dock">
+      <!-- กล่องค้นหาหลักด้านซ้าย -->
+      <div class="search-main-card">
+        <select id="searchMode" class="form-select search-mode-select" aria-label="เลือกประเภทการค้นหา">
+          <option value="machine" selected>Machine reading (microchip or QR code)</option>
+          <option value="name">Name (ชื่อกระต่าย)</option>
+          <option value="breed">Breed (สายพันธุ์)</option>
+        </select>
+
+        <div class="search-input-row">
+          <div class="pill-input-wrap">
+            <!-- autofocus เพื่อให้เครื่องสแกนยิงเข้าช่องนี้ได้ทันทีที่เปิดหน้า -->
+            <input type="text" id="chipInput" class="scan-input text-mode" placeholder="สแกน Microchip 15 หลัก หรือ QR Code" autofocus autocomplete="off">
+            <button type="button" class="pill-clear-btn" onclick="clearInput()" title="ล้างข้อความ" aria-label="ล้างข้อความ">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"></circle>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="search-icon-btn" onclick="searchAndGenerate()" title="ค้นหา" aria-label="ค้นหา">
+            <svg viewBox="0 0 36 36" width="38" height="38" fill="none" aria-hidden="true">
+              <circle cx="15" cy="15" r="11.5" stroke="#0f172a" stroke-width="2.2" fill="#ffffff"></circle>
+              <line x1="23.4" y1="23.4" x2="32" y2="32" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"></line>
+              <text x="15" y="17" text-anchor="middle" font-size="5.6" font-weight="700" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif">Search</text>
+            </svg>
+          </button>
+        </div>
+        <datalist id="breed-suggestions"></datalist>
+      </div>
+
+      <!-- แคปซูลด้านขวา: ด้านบน = ภาพอธิบายสแกน QR, ด้านล่าง = ปุ่มเปิดกล้องสแกน QR -->
+      <div class="qr-side-pill">
+        <div class="qr-guide-visual" title="สแกน QR Code ด้วยกล้องมือถือ" aria-hidden="true">
+          <svg viewBox="0 0 64 56" width="54" height="46" fill="none">
+            <!-- กรอบมือถือแนวนอน -->
+            <rect x="4" y="4" width="56" height="34" rx="6" stroke="#0f172a" stroke-width="3.2" fill="#e2e8f0"></rect>
+            <line x1="9" y1="15" x2="9" y2="27" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"></line>
+            <line x1="55" y1="15" x2="55" y2="27" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"></line>
+            <!-- QR บนหน้าจอ -->
+            <rect x="19" y="10" width="9" height="9" rx="1" stroke="#0f172a" stroke-width="2.2"></rect>
+            <rect x="22.3" y="13.3" width="2.4" height="2.4" fill="#0f172a"></rect>
+            <rect x="33" y="10" width="9" height="9" rx="1" stroke="#0f172a" stroke-width="2.2"></rect>
+            <rect x="36.3" y="13.3" width="2.4" height="2.4" fill="#0f172a"></rect>
+            <rect x="19" y="23" width="9" height="9" rx="1" stroke="#0f172a" stroke-width="2.2"></rect>
+            <rect x="22.3" y="26.3" width="2.4" height="2.4" fill="#0f172a"></rect>
+            <rect x="34" y="23" width="3" height="3" fill="#0f172a"></rect>
+            <rect x="39" y="23" width="3" height="3" fill="#0f172a"></rect>
+            <rect x="39" y="28" width="3" height="3" fill="#0f172a"></rect>
+            <!-- มือชี้แตะ QR -->
+            <path d="M31 24.5 C31 22.8 33.8 22.8 33.8 24.5 L33.8 35 L35.8 33.5 C37.2 32.5 39 33.4 39 35 L39 35.8 C40.5 35.3 42.2 36.2 42.2 37.8 L42.2 39 C43.6 38.8 45 39.8 45 41.4 L45 45.5 C45 49.5 42 52 38 52 L32 52 C28.5 52 26 49.5 25 46.2 L23.2 40.5 C22.6 38.8 24.2 37.2 26 38 L29.5 39.8 L31 39.8 Z" fill="#0f172a" stroke="#cfd6de" stroke-width="1.2" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+
+        <button type="button" class="qr-camera-btn" id="openQrScannerBtn" onclick="openQrScanner()" title="เปิดกล้องสแกน QR Code" aria-label="เปิดกล้องสแกน QR Code">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none" aria-hidden="true">
+            <!-- มุมกรอบสแกน 4 ด้าน -->
+            <path d="M6 15 V9 A3 3 0 0 1 9 6 H15" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path>
+            <path d="M33 6 H39 A3 3 0 0 1 42 9 V15" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path>
+            <path d="M6 33 V39 A3 3 0 0 0 9 42 H15" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path>
+            <path d="M33 42 H39 A3 3 0 0 0 42 39 V33" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path>
+            <!-- ลาย QR ตรงกลาง -->
+            <rect x="12" y="12" width="9" height="9" rx="1.4" stroke="currentColor" stroke-width="2.6"></rect>
+            <rect x="15.3" y="15.3" width="2.4" height="2.4" fill="currentColor"></rect>
+            <rect x="27" y="12" width="9" height="9" rx="1.4" stroke="currentColor" stroke-width="2.6"></rect>
+            <rect x="30.3" y="15.3" width="2.4" height="2.4" fill="currentColor"></rect>
+            <rect x="12" y="27" width="9" height="9" rx="1.4" stroke="currentColor" stroke-width="2.6"></rect>
+            <rect x="15.3" y="30.3" width="2.4" height="2.4" fill="currentColor"></rect>
+            <rect x="27" y="27" width="3.6" height="3.6" rx="0.6" fill="currentColor"></rect>
+            <rect x="32.4" y="27" width="3.6" height="3.6" rx="0.6" fill="currentColor"></rect>
+            <rect x="27" y="32.4" width="3.6" height="3.6" rx="0.6" fill="currentColor"></rect>
+            <rect x="32.4" y="32.4" width="3.6" height="3.6" rx="0.6" fill="currentColor"></rect>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="db-status">กำลังโหลดข้อมูลจาก rabbits.json...</div>
+
+    <div id="message"></div>
+
+    <div id="multi-result"></div>
+
+    <div id="result">
+      <div id="rabbit-preview"></div>
+      <hr style="border:0; border-top:1px solid #e2e8f0; margin:14px 0;">
+      <div id="qrcode"></div>
+      <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+        <a id="link-text" href="#" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+          <i class="fa-solid fa-paw me-1"></i> ไปหน้า Rabbit Profile
+        </a>
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="copyBtn" onclick="copyLink()">
+          <i class="fa-regular fa-copy me-1"></i> คัดลอกลิงก์
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal เปิดกล้องสแกน QR Code -->
+  <div class="modal fade" id="qrCameraModal" tabindex="-1" aria-labelledby="qrCameraModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-1">
+          <h2 class="modal-title h6 fw-bold mb-0" id="qrCameraModalLabel">
+            <i class="fa-solid fa-qrcode text-primary me-1"></i> สแกน QR Code ด้วยกล้อง
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+        </div>
+        <div class="modal-body text-center pt-2 pb-4 px-3">
+          <div id="qr-reader-region"></div>
+          <div id="qrCameraStatus" class="camera-status-msg text-muted">กำลังเปิดกล้อง...</div>
+          <div class="mt-3 d-flex justify-content-center gap-2 flex-wrap">
+            <label for="qrImageFileInput" class="btn btn-outline-primary btn-sm rounded-pill px-3 mb-0" style="cursor:pointer;">
+              <i class="fa-regular fa-image me-1"></i> เลือกรูป QR จากเครื่อง
+            </label>
+            <input type="file" id="qrImageFileInput" accept="image/*" class="d-none">
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">ปิดกล้อง</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS (สำหรับปุ่มแฮมเบอร์เกอร์ใน nav.html) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="swipe_navigation.js?v=20261230f" defer></script>
+
+  <script type="module">
+    import { loadRabbitsMerged, lookupPublicRabbitByMicrochip } from "./firebase-config.js";
+
+    // โหลด nav.html เฉพาะเมื่อไม่ได้รันใน embedded swipe pane (?rw_pane=1)
+    if (new URLSearchParams(location.search).get('rw_pane') !== '1') {
+      fetch('nav.html', { cache: 'no-store' })
+        .then((res) => res.text())
+        .then((html) => {
+          const placeholder = document.getElementById('navigation-placeholder');
+          placeholder.innerHTML = html;
+          placeholder.querySelectorAll('a.nav-link').forEach((link) => {
+            if (link.getAttribute('href') === 'search_rabbits.html') {
+              link.classList.add('active', 'fw-semibold');
+              link.setAttribute('aria-current', 'page');
+            }
+          });
+        })
+        .catch((err) => console.error('Error loading nav:', err));
+    }
+    const FALLBACK_BASE_URL = 'https://www.rabbitworld.click';
+    const searchModeEl = document.getElementById('searchMode');
+    const searchSubtitleEl = document.getElementById('searchSubtitle');
+    const breedSuggestionsEl = document.getElementById('breed-suggestions');
+    const input = document.getElementById('chipInput');
+    const dbStatus = document.getElementById('db-status');
+    const messageEl = document.getElementById('message');
+    const multiResultDiv = document.getElementById('multi-result');
+    const resultDiv = document.getElementById('result');
+    const previewDiv = document.getElementById('rabbit-preview');
+    const qrcodeDiv = document.getElementById('qrcode');
+    const linkEl = document.getElementById('link-text');
+    const copyBtn = document.getElementById('copyBtn');
+
+    const MODE_META = {
+      machine: {
+        label: 'Machine reading (microchip or QR code)',
+        subtitle: 'สแกน Microchip (ตัวเลข 15 หลักแรก) หรือ QR Code ของฟาร์ม',
+        placeholder: 'สแกน Microchip 15 หลัก หรือ QR Code',
+        textMode: true
+      },
+      name: {
+        label: 'ชื่อกระต่าย (Name)',
+        subtitle: 'กรอกชื่อกระต่ายบางส่วนหรือเต็มชื่อ (เช่น โคนี่, มีมี่)',
+        placeholder: 'เช่น Cony or Browney',
+        textMode: true
+      },
+      breed: {
+        label: 'สายพันธุ์ (Breed)',
+        subtitle: 'กรอกชื่อสายพันธุ์ หรือรหัสสายพันธุ์ (เช่น ND, TI, Holland Lop, ไทย)',
+        placeholder: 'เช่น ND, ไทย, Holland Lop',
+        textMode: true
+      }
+    };
+
+    const MICROCHIP_STRICT_RE = /^\d{15}$/;
+    const RABBITLAND_ALLOWED_HOSTS = new Set([
+      'rabbitworld.click',
+      'www.rabbitworld.click',
+      'rabbit-world-391f1.web.app'
+    ]);
+    const QR_URL_PREFIXES = [
+      'https://www.rabbitworld.click/rabbit.html?id=sarn-fun',
+      'https://rabbitworld.click/rabbit.html?id=sarn-fun',
+      'https://rabbit-world-391f1.web.app/rabbit.html?id=sarn-fun'
+    ];
+
+    let rabbitsMeta = {};
+    let rabbitsData = [];
+    let dbLoadError = false;
+    let lastGeneratedUrl = '';
+
+    function getSearchMode() {
+      const val = searchModeEl ? searchModeEl.value : 'machine';
+      return MODE_META[val] ? val : 'machine';
+    }
+
+    function applySearchModeUI(clearResults = false) {
+      const mode = getSearchMode();
+      const meta = MODE_META[mode];
+      if (searchSubtitleEl) {
+        searchSubtitleEl.textContent = meta.subtitle;
+      }
+      input.placeholder = meta.placeholder;
+      input.classList.toggle('text-mode', Boolean(meta.textMode));
+      if (mode === 'breed') {
+        input.setAttribute('list', 'breed-suggestions');
+      } else {
+        input.removeAttribute('list');
+      }
+      if (clearResults) {
+        hideMessage();
+        resultDiv.style.display = 'none';
+        multiResultDiv.style.display = 'none';
+        multiResultDiv.innerHTML = '';
+      }
+    }
+
+    function populateBreedSuggestions() {
+      if (!breedSuggestionsEl) return;
+      const seen = new Set();
+      const options = [
+        '<option value="All Breed">แสดงทุกสายพันธุ์ (ทั้งหมด)</option>'
+      ];
+      const breedMap = (rabbitsMeta && rabbitsMeta.breed_enum) || {};
+      Object.entries(breedMap).forEach(([code, label]) => {
+        const codeKey = String(code).trim().toLowerCase();
+        const labelKey = String(label).trim().toLowerCase();
+        if (!seen.has(codeKey)) {
+          seen.add(codeKey);
+          seen.add(labelKey);
+          options.push(`<option value="${escapeHtml(code)}">${escapeHtml(label)}</option>`);
+        }
+      });
+      rabbitsData.forEach((r) => {
+        const b = String(r.breed || '').trim();
+        if (b && !seen.has(b.toLowerCase())) {
+          seen.add(b.toLowerCase());
+          options.push(`<option value="${escapeHtml(b)}"></option>`);
+        }
+      });
+      breedSuggestionsEl.innerHTML = options.join('');
+    }
+
+    searchModeEl.addEventListener('change', () => {
+      applySearchModeUI(true);
+      if ((getSearchMode() === 'name' || getSearchMode() === 'breed') && !rabbitsData.length && !dbLoadError) {
+        loadRabbits();
+      }
+      input.focus();
+      input.select();
+    });
+
+    function resolveBreed(rabbit) {
+      const code = String(rabbit.breed_enum || '').trim();
+      const map = rabbitsMeta.breed_enum || {};
+      if (code && map[code]) return map[code];
+      return rabbit.breed || rabbitsMeta.default_breed_fallback || '-';
+    }
+
+    // แผนผังแปลงแป้นพิมพ์ไทย (เกษมณี) -> อังกฤษ กรณีลืมเปลี่ยนภาษาตอนยิงเครื่องสแกน
+    const THAI_TO_ENG_MAP = {
+      'ๅ': '1', '/': '2', '-': '3', 'ภ': '4', 'ถ': '5', 'ุ': '6', 'ึ': '7', 'ค': '8', 'ต': '9', 'จ': '0', 'ข': '-', 'ช': '=',
+      '+': '!', '๑': '@', '๒': '#', '๓': '$', '๔': '%', 'ู': '^', '฿': '&', '๕': '*', '๖': '(', '๗': ')', '๘': '_', '๙': '+',
+      'ๆ': 'q', 'ไ': 'w', 'ำ': 'e', 'พ': 'r', 'ะ': 't', 'ั': 'y', 'ี': 'u', 'ร': 'i', 'น': 'o', 'ย': 'p', 'บ': '[', 'ล': ']', 'ฃ': '\\',
+      '๐': 'Q', '"': 'W', 'ฎ': 'E', 'ฑ': 'R', 'ธ': 'T', 'ํ': 'Y', '๊': 'U', 'ณ': 'I', 'ฯ': 'O', 'ญ': 'P', 'ฐ': '{', ',': '}', 'ฅ': '|',
+      'ฟ': 'a', 'ห': 's', 'ก': 'd', 'ด': 'f', 'เ': 'g', '้': 'h', '่': 'j', 'า': 'k', 'ส': 'l', 'ว': ';', 'ง': "'",
+      'ฤ': 'A', 'ฆ': 'S', 'ฏ': 'D', 'โ': 'F', 'ฌ': 'G', '็': 'H', '๋': 'J', 'ษ': 'K', 'ศ': 'L', 'ซ': ':', '.': '"',
+      'ผ': 'z', 'ป': 'x', 'แ': 'c', 'อ': 'v', 'ิ': 'b', 'ื': 'n', 'ท': 'm', 'ม': ',', 'ใ': '.', 'ฝ': '/',
+      '(': 'Z', ')': 'X', 'ฉ': 'C', 'ฮ': 'V', 'ฺ': 'B', '์': 'N', '?': 'M', 'ฒ': '<', 'ฬ': '>', 'ฦ': '?'
+    };
+
+    function thaiToEng(val) {
+      const str = String(val || '');
+      // แปลงเฉพาะเมื่อมีอักขระภาษาไทยปนอยู่ เพื่อไม่ให้กระทบกับ - หรือ / ที่พิมพ์เป็นภาษาอังกฤษอยู่แล้ว
+      if (!/[\u0E00-\u0E7F]/.test(str)) return str;
+      return Array.from(str, (ch) => THAI_TO_ENG_MAP[ch] ?? ch).join('');
+    }
+
+    function normalizeCode(val) {
+      return thaiToEng(val).trim().replace(/[\s-]+/g, '').toLowerCase();
+    }
+
+    function extractChip15(val) {
+      const digits = thaiToEng(val).replace(/\D+/g, '');
+      return digits.length >= 15 ? digits.slice(0, 15) : '';
+    }
+
+    function escapeHtml(val) {
+      return String(val || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildRabbitUrl(rabbit) {
+      const rabbitId = typeof rabbit === 'string' ? rabbit : (rabbit.id || rabbit.rabbit_id || '');
+      const isWeb = location.protocol === 'http:' || location.protocol === 'https:';
+      if (isWeb) {
+        return new URL(`rabbit.html?id=${encodeURIComponent(rabbitId)}`, location.href).href;
+      }
+      if (typeof rabbit === 'object' && rabbit.qr_code && rabbit.qr_code.target_url) {
+        return rabbit.qr_code.target_url;
+      }
+      return `${FALLBACK_BASE_URL}/rabbit.html?id=${encodeURIComponent(rabbitId)}`;
+    }
+
+    async function loadRabbits() {
+      try {
+        const merged = await loadRabbitsMerged({ includePrivate: false });
+        rabbitsMeta = merged.meta || {};
+        rabbitsData = Array.isArray(merged.items) ? merged.items : [];
+        dbLoadError = !rabbitsData.length && !merged.firestoreOk;
+        const withChip = rabbitsData.filter((r) => String(r.microchip || '').trim()).length;
+        const sourceNote = merged.firestoreOk ? 'Firestore + JSON' : 'rabbits.json';
+        dbStatus.textContent = `กระต่ายในฟาร์มมี ${rabbitsData.length} ตัว (มีเลขไมโครชิป ${withChip} ตัว · ${sourceNote})`;
+        populateBreedSuggestions();
+      } catch (err) {
+        dbLoadError = true;
+        dbStatus.textContent = 'โหลดข้อมูลไม่สำเร็จ (หากเปิดผ่าน file:// กรุณาเปิดผ่านเว็บหรือเซิร์ฟเวอร์จำลอง)';
+      }
+    }
+
+    function showMessage(text, variant = 'error', state = '') {
+      messageEl.textContent = text;
+      messageEl.className = variant;
+      if (state) {
+        messageEl.dataset.state = state;
+      } else {
+        delete messageEl.dataset.state;
+      }
+      messageEl.style.display = 'block';
+      resultDiv.style.display = 'none';
+      multiResultDiv.style.display = 'none';
+      multiResultDiv.innerHTML = '';
+    }
+
+    function hideMessage() {
+      messageEl.style.display = 'none';
+      delete messageEl.dataset.state;
+    }
+
+    function validateMicrochip15(rawMc) {
+      const mc = String(rawMc ?? '').trim();
+      if (!MICROCHIP_STRICT_RE.test(mc)) {
+        return {
+          valid: false,
+          value: mc,
+          error: `รูปแบบเลขไมโครชิปไม่ถูกต้อง ("${mc}") — ต้องเป็นตัวเลขล้วน 15 หลักเท่านั้น`
+        };
+      }
+      return { valid: true, value: mc, error: '' };
+    }
+
+    /**
+     * Unified Machine Input Parser (Q30 Keyboard, Camera QR, File QR, Deep Link)
+     * Supports:
+     *   FORMAT 1: Direct 15-digit Microchip ID (e.g. 901020001985831)
+     *   FORMAT 2: Rabbitland QR URL (e.g. https://rabbitworld.click/search_rabbits.html?mc=901020001985831)
+     *   Legacy Profile QR URL & explicit manual Rabbit ID (rb-001 / sarn-fun:rb-001)
+     */
+    function parseMachineInput(rawInput) {
+      const converted = thaiToEng(rawInput).trim();
+      if (!converted) {
+        return { source: 'empty', sourceLabel: '', valid: false, value: '', raw: '', error: '' };
+      }
+
+      // 1) URL input (FORMAT 2: Rabbitland ?mc= URL, or Legacy Profile QR URL)
+      if (/^https?:\/\//i.test(converted)) {
+        let urlObj;
+        try {
+          urlObj = new URL(converted);
+        } catch (_) {
+          return {
+            source: 'qr_invalid',
+            sourceLabel: 'QR URL',
+            valid: false,
+            value: converted,
+            raw: converted,
+            error: 'รูปแบบ QR URL ไม่ถูกต้อง'
+          };
+        }
+
+        const host = urlObj.hostname.toLowerCase();
+        const isAllowedHost = RABBITLAND_ALLOWED_HOSTS.has(host) || (location.hostname && host === location.hostname.toLowerCase());
+        const pathnameLower = urlObj.pathname.toLowerCase();
+        const isSearchRoute = pathnameLower.endsWith('/search_rabbits.html') || pathnameLower.endsWith('/search_rabbits');
+        const hasMcParam = urlObj.searchParams.has('mc');
+
+        // FORMAT 2: Rabbitland Microchip QR URL (?mc=...)
+        if (isAllowedHost && (isSearchRoute || hasMcParam)) {
+          const mcValues = urlObj.searchParams.getAll('mc');
+          if (mcValues.length === 0) {
+            return {
+              source: 'qr_mc',
+              sourceLabel: 'Rabbitland QR URL',
+              valid: false,
+              value: '',
+              raw: converted,
+              error: 'ไม่พบพารามิเตอร์ mc ในลิงก์ Rabbitland QR URL'
+            };
+          }
+          if (mcValues.length > 1) {
+            return {
+              source: 'qr_mc',
+              sourceLabel: 'Rabbitland QR URL',
+              valid: false,
+              value: '',
+              raw: converted,
+              error: 'พารามิเตอร์ mc ซ้ำซ้อน กรุณาระบุเลขไมโครชิป 15 หลักเพียง 1 ค่าเท่านั้น'
+            };
+          }
+
+          const check = validateMicrochip15(mcValues[0]);
+          if (!check.valid) {
+            return {
+              source: 'qr_mc',
+              sourceLabel: 'Rabbitland QR URL',
+              valid: false,
+              value: check.value,
+              raw: converted,
+              error: check.error
+            };
+          }
+          return {
+            source: 'qr_mc',
+            sourceLabel: 'Rabbitland QR URL (Microchip)',
+            valid: true,
+            value: check.value,
+            raw: converted,
+            error: ''
+          };
+        }
+
+        // Legacy Profile QR URL (https://rabbitworld.click/rabbit.html?id=sarn-fun...)
+        const lower = converted.toLowerCase();
+        if (QR_URL_PREFIXES.some((prefix) => lower.startsWith(prefix))) {
+          const extractedId = (urlObj.searchParams.get('id') || '').trim();
+          return {
+            source: 'qr_profile',
+            sourceLabel: 'QR code reader',
+            valid: Boolean(extractedId),
+            value: extractedId,
+            raw: converted,
+            error: extractedId ? '' : 'ไม่พบรหัสกระต่ายใน QR URL'
+          };
+        }
+
+        return {
+          source: 'qr_invalid',
+          sourceLabel: 'QR URL',
+          valid: false,
+          value: converted,
+          raw: converted,
+          error: 'ลิงก์ QR ไม่รองรับ — ต้องเป็น Rabbitland QR URL (?mc=15 หลัก)'
+        };
+      }
+
+      // 2) FORMAT 1: Direct Microchip ID (strict 15-digit numeric String, preserves leading zeros)
+      if (MICROCHIP_STRICT_RE.test(converted)) {
+        return {
+          source: 'microchip',
+          sourceLabel: 'Microchip reader',
+          valid: true,
+          value: converted,
+          raw: converted,
+          error: ''
+        };
+      }
+
+      // 3) Existing manual Rabbit ID code lookup (e.g. rb-001 or sarn-fun:rb-001)
+      if (/^(?:[a-z0-9-]+:)?rb-\d+$/i.test(converted)) {
+        return {
+          source: 'manual_id',
+          sourceLabel: 'รหัสกระต่าย',
+          valid: true,
+          value: converted,
+          raw: converted,
+          error: ''
+        };
+      }
+
+      // 4) Reject malformed Microchip IDs (<15 digits, >15 digits, alphanumeric, invalid text)
+      return {
+        source: 'invalid',
+        sourceLabel: 'Machine reading',
+        valid: false,
+        value: converted,
+        raw: converted,
+        error: `รูปแบบเลขไมโครชิปไม่ถูกต้อง ("${converted}") — ต้องเป็นตัวเลขล้วน 15 หลัก หรือ Rabbitland QR URL (?mc=...)`
+      };
+    }
+
+    function findRabbitById(idQuery) {
+      const raw = String(idQuery || '').trim().toLowerCase();
+      const norm = normalizeCode(idQuery);
+      if (!raw) return [];
+      const found = rabbitsData.find((r) => {
+        const ids = [r.id, r.rabbit_id].map((v) => String(v || '').trim()).filter(Boolean);
+        return ids.some((id) => id.toLowerCase() === raw || normalizeCode(id) === norm);
+      });
+      return found ? [found] : [];
+    }
+
+    function findRabbitByMachine(parsed) {
+      if (!parsed || !parsed.valid || !parsed.value) return [];
+
+      // Unified Microchip path: FORMAT 1 (Direct 15-digit) & FORMAT 2 (Rabbitland ?mc= QR URL)
+      if (parsed.source === 'microchip' || parsed.source === 'qr_mc') {
+        const byChip15 = rabbitsData.find((r) => {
+          const rChip = String(r.microchip || '').replace(/\D+/g, '');
+          return rChip.length === 15 && rChip === parsed.value;
+        });
+        return byChip15 ? [byChip15] : [];
+      }
+
+      // Legacy Profile QR URL & explicit Rabbit ID (rb-001 / sarn-fun:rb-001)
+      if (parsed.source === 'qr_profile' || parsed.source === 'manual_id') {
+        return findRabbitById(parsed.value);
+      }
+
+      return [];
+    }
+
+    function findRabbits(query, mode, machineParsed) {
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) return [];
+
+      if (mode === 'machine') {
+        return findRabbitByMachine(machineParsed || parseMachineInput(query));
+      }
+
+      if (mode === 'name') {
+        return rabbitsData.filter((r) => {
+          const name = String(r.name || '').trim().toLowerCase();
+          return name && name.includes(q);
+        });
+      }
+
+      if (mode === 'breed') {
+        if (q === 'all breed' || q === 'all' || q === 'ทุกสายพันธุ์' || q === 'ทั้งหมด') {
+          return [...rabbitsData];
+        }
+        const breedMap = (rabbitsMeta && rabbitsMeta.breed_enum) || {};
+        const knownCodes = new Set(Object.keys(breedMap).map((k) => k.toLowerCase()));
+        // ถ้าระบุตรงกับรหัสสายพันธุ์ (เช่น ND, HL, TI, ST) ให้เทียบตรงตัวกับ breed_enum
+        // ป้องกันคำว่า "ND" ไปติดตัวอักษร "nd" ในคำว่า "HollaND Lop" หรือ "New ZealaND"
+        if (knownCodes.has(q)) {
+          return rabbitsData.filter((r) => String(r.breed_enum || '').trim().toLowerCase() === q);
+        }
+        return rabbitsData.filter((r) => {
+          const code = String(r.breed_enum || '').trim().toLowerCase();
+          const resolved = String(resolveBreed(r) || '').trim().toLowerCase();
+          const rawBreed = String(r.breed || '').trim().toLowerCase();
+          return code === q || (resolved && resolved.includes(q)) || (rawBreed && rawBreed.includes(q));
+        });
+      }
+
+      return [];
+    }
+
+    function renderSourceBadge(sourceInfo) {
+      if (!sourceInfo) return '';
+      if (sourceInfo.source === 'qr_mc') {
+        return `<div class="source-badge is-qr"><i class="fa-solid fa-qrcode"></i> อ่านจาก Rabbitland QR URL (Microchip)</div>`;
+      }
+      if (sourceInfo.source === 'qr_profile') {
+        return `<div class="source-badge is-qr"><i class="fa-solid fa-qrcode"></i> อ่านจาก QR code reader</div>`;
+      }
+      if (sourceInfo.source === 'microchip') {
+        return `<div class="source-badge is-microchip"><i class="fa-solid fa-microchip"></i> อ่านจาก Microchip (15 หลัก)</div>`;
+      }
+      return '';
+    }
+
+    function renderSingleResult(rabbit, sourceInfo = null) {
+      const imgSrc = rabbit.card_image || rabbit.photo_url || '';
+      const chipText = String(rabbit.microchip || '').trim();
+      const displayId = rabbit.rabbit_id || rabbit.id || '';
+      const breedText = resolveBreed(rabbit);
+      const sourceBadgeHtml = renderSourceBadge(sourceInfo);
+      previewDiv.innerHTML = `
+        ${sourceBadgeHtml}
+        ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(rabbit.name)}" class="preview-img" onerror="this.style.display='none'">` : ''}
+        <div class="rabbit-name">${escapeHtml(rabbit.name || displayId)}</div>
+        <div class="rabbit-meta"><strong>รหัส:</strong> ${escapeHtml(displayId)} | <strong>พันธุ์:</strong> ${escapeHtml(breedText)}</div>
+        ${rabbit.motto ? `<div class="rabbit-meta">${escapeHtml(rabbit.motto)}</div>` : ''}
+        ${chipText ? `<div class="chip-badge">Microchip: ${escapeHtml(chipText)}</div>` : ''}
+      `;
+
+      const targetUrl = buildRabbitUrl(rabbit);
+      lastGeneratedUrl = targetUrl;
+
+      // ล้าง QR Code เก่าแล้วสร้างใหม่
+      qrcodeDiv.innerHTML = '';
+      new QRCode(qrcodeDiv, {
+        text: targetUrl,
+        width: 220,
+        height: 220
+      });
+
+      linkEl.href = targetUrl;
+      copyBtn.innerHTML = '<i class="fa-regular fa-copy me-1"></i> คัดลอกลิงก์';
+      resultDiv.style.display = 'block';
+    }
+
+    function renderMultiResults(matches) {
+      resultDiv.style.display = 'none';
+      multiResultDiv.innerHTML = `
+        <div class="multi-count">พบกระต่ายทั้งหมด ${matches.length} ตัว</div>
+        ${matches.map((rabbit, idx) => {
+          const imgSrc = rabbit.card_image || rabbit.photo_url || '';
+          const displayId = rabbit.rabbit_id || rabbit.id || '';
+          const breedText = resolveBreed(rabbit);
+          const chipText = String(rabbit.microchip || '').trim();
+          const profileUrl = buildRabbitUrl(rabbit);
+          return `
+            <div class="match-card">
+              ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(rabbit.name || displayId)}" class="match-thumb" onerror="this.style.display='none'">` : ''}
+              <div class="match-info">
+                <div class="match-name">${escapeHtml(rabbit.name || displayId)} <span class="badge text-bg-light border text-secondary fw-normal">${escapeHtml(displayId)}</span></div>
+                <div class="match-sub">${escapeHtml(breedText)}${chipText ? ` · Chip: ${escapeHtml(chipText)}` : ''}</div>
+                <div class="match-actions">
+                  <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" data-pick-idx="${idx}">
+                    <i class="fa-solid fa-qrcode me-1"></i> ดู QR Code
+                  </button>
+                  <a href="${escapeHtml(profileUrl)}" class="btn btn-primary btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-paw me-1"></i> โปรไฟล์
+                  </a>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+      multiResultDiv.querySelectorAll('[data-pick-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = matches[Number(btn.getAttribute('data-pick-idx'))];
+          if (picked) {
+            renderSingleResult(picked);
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
+      multiResultDiv.style.display = 'block';
+    }
+
+    // รองรับการกด Enter จากเครื่องสแกนไมโครชิปอัตโนมัติ
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        searchAndGenerate();
+      }
+    });
+
+    async function lookupRabbitByMicrochip15(mc15) {
+      if (typeof lookupPublicRabbitByMicrochip !== 'function') {
+        dbStatus.textContent = 'ไม่สามารถเชื่อมต่อฐานข้อมูลออนไลน์ได้ (Firestore Error)';
+        return {
+          status: 'error',
+          matches: [],
+          error: new Error('lookupPublicRabbitByMicrochip adapter unavailable')
+        };
+      }
+
+      try {
+        // Server-Authoritative Targeted Lookup (ดึงเฉพาะ 1 เอกสารจาก Firestore ไม่มี fallback โหลดทั้ง collection หรือ rabbits.json)
+        const res = await lookupPublicRabbitByMicrochip(mc15);
+        if (res && res.meta) {
+          rabbitsMeta = { ...rabbitsMeta, ...res.meta };
+        }
+        if (res && res.firestoreOk && res.targeted && res.rabbit) {
+          dbStatus.textContent = 'ค้นหาข้อมูลแบบเฉพาะรายการสำเร็จ (Firestore)';
+          return { status: 'found', matches: [res.rabbit], error: null };
+        }
+        if (res && res.firestoreOk && res.targeted && !res.rabbit) {
+          dbStatus.textContent = 'ตรวจสอบข้อมูลออนไลน์แล้ว (ไม่พบเลขไมโครชิปนี้ในระบบ)';
+          return { status: 'not_found', matches: [], error: null };
+        }
+        dbStatus.textContent = 'ไม่สามารถเชื่อมต่อฐานข้อมูลออนไลน์ได้ (Firestore Error)';
+        return {
+          status: 'error',
+          matches: [],
+          error: (res && res.error) || new Error('Firestore lookup failed')
+        };
+      } catch (err) {
+        dbStatus.textContent = 'ไม่สามารถเชื่อมต่อฐานข้อมูลออนไลน์ได้ (Firestore Error)';
+        return { status: 'error', matches: [], error: err };
+      }
+    }
+
+    function formatFirestoreErrorMessage(err) {
+      const rawCode = err && typeof err.code === 'string' ? err.code.trim() : '';
+      const safeCode = /^[a-z0-9/_-]+$/i.test(rawCode) ? rawCode : '';
+      const codeDetail = safeCode ? ` [${safeCode}]` : '';
+      return `ไม่สามารถเชื่อมต่อฐานข้อมูล Firestore ได้ในขณะนี้ (Firestore Error${codeDetail}) — กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้ง`;
+    }
+
+    async function searchAndGenerate() {
+      const mode = getSearchMode();
+      const query = input.value.trim();
+      if (!query) return;
+
+      let displayQuery = query;
+      let machineParsed = null;
+      if (mode === 'machine') {
+        machineParsed = parseMachineInput(query);
+        if (!machineParsed.valid) {
+          input.value = machineParsed.value;
+          showMessage(machineParsed.error || `รูปแบบข้อมูลไม่ถูกต้อง ("${query}")`, 'error', 'invalid-input');
+          input.focus();
+          input.select();
+          return;
+        }
+        if (machineParsed.source === 'microchip' || machineParsed.source === 'qr_mc') {
+          displayQuery = machineParsed.value;
+          input.value = displayQuery;
+        } else if (machineParsed.source === 'qr_profile') {
+          displayQuery = machineParsed.value || machineParsed.raw;
+          input.value = machineParsed.raw;
+        } else {
+          displayQuery = machineParsed.value;
+          input.value = displayQuery;
+        }
+      }
+
+      let matches = [];
+      if (mode === 'machine' && (machineParsed.source === 'microchip' || machineParsed.source === 'qr_mc')) {
+        const lookup = await lookupRabbitByMicrochip15(displayQuery);
+        if (lookup.status === 'error') {
+          showMessage(formatFirestoreErrorMessage(lookup.error), 'service-error', 'firestore-error');
+          input.focus();
+          input.select();
+          return;
+        }
+        matches = lookup.matches;
+      } else {
+        if (!rabbitsData.length && !dbLoadError) {
+          await loadRabbits();
+        }
+        if (dbLoadError) {
+          showMessage('ไม่สามารถโหลดข้อมูลกระต่ายได้ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่อีกครั้ง', 'service-error', 'load-error');
+          input.focus();
+          input.select();
+          return;
+        }
+        matches = findRabbits(displayQuery, mode, machineParsed);
+      }
+
+      if (!matches.length) {
+        const sourceNote = machineParsed && machineParsed.sourceLabel
+          ? machineParsed.sourceLabel
+          : MODE_META[mode].label;
+        showMessage(`ไม่พบข้อมูลกระต่ายสำหรับ "${displayQuery}" (ตรวจพบ: ${sourceNote})`, 'error', 'not-found');
+        input.focus();
+        input.select();
+        return;
+      }
+
+      hideMessage();
+
+      if (matches.length === 1) {
+        multiResultDiv.style.display = 'none';
+        multiResultDiv.innerHTML = '';
+        renderSingleResult(matches[0], machineParsed);
+      } else {
+        renderMultiResults(matches);
+      }
+
+      // ในโหมด machine reading เลือกข้อความเดิมไว้ เพื่อให้ยิงสแกนตัวต่อไปทับได้ทันที
+      if (mode === 'machine') {
+        input.focus();
+        input.select();
+      }
+    }
+
+    function clearInput() {
+      input.value = '';
+      lastGeneratedUrl = '';
+      qrcodeDiv.innerHTML = '';
+      previewDiv.innerHTML = '';
+      hideMessage();
+      resultDiv.style.display = 'none';
+      multiResultDiv.style.display = 'none';
+      multiResultDiv.innerHTML = '';
+      try {
+        sessionStorage.removeItem('rw_swipe_form_state:search_rabbits.html');
+      } catch (_) {}
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
+    }
+
+    function copyLink() {
+      if (!lastGeneratedUrl) return;
+      navigator.clipboard.writeText(lastGeneratedUrl).then(() => {
+        copyBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i> คัดลอกแล้ว!';
+        setTimeout(() => { copyBtn.innerHTML = '<i class="fa-regular fa-copy me-1"></i> คัดลอกลิงก์'; }, 1500);
+      }).catch(() => {});
+    }
+
+    /* ----------------------------------------------------------------------
+       Live Camera QR Code Scanner (html5-qrcode) + Image File Fallback
+       ---------------------------------------------------------------------- */
+    const qrCameraModalEl = document.getElementById('qrCameraModal');
+    const qrCameraStatusEl = document.getElementById('qrCameraStatus');
+    const qrImageFileInput = document.getElementById('qrImageFileInput');
+    const HTML5_QRCODE_CDN = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+    let html5QrLoadPromise = null;
+    let html5QrScanner = null;
+    let qrCameraModalInst = null;
+    let qrScannerRunning = false;
+    let qrHandledOnce = false;
+
+    function ensureHtml5QrcodeLoaded() {
+      if (typeof window.Html5Qrcode === 'function') return Promise.resolve(true);
+      if (html5QrLoadPromise) return html5QrLoadPromise;
+      html5QrLoadPromise = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = HTML5_QRCODE_CDN;
+        script.async = true;
+        script.onload = () => resolve(typeof window.Html5Qrcode === 'function');
+        script.onerror = () => {
+          html5QrLoadPromise = null;
+          resolve(false);
+        };
+        document.head.appendChild(script);
+      });
+      return html5QrLoadPromise;
+    }
+
+    function setCameraStatus(text, isError = false) {
+      if (!qrCameraStatusEl) return;
+      qrCameraStatusEl.textContent = text;
+      qrCameraStatusEl.className = `camera-status-msg ${isError ? 'text-danger fw-semibold' : 'text-muted'}`;
+    }
+
+    async function stopQrScanner() {
+      if (!html5QrScanner) return;
+      try {
+        if (qrScannerRunning) {
+          await html5QrScanner.stop();
+        }
+      } catch (_) {}
+      try {
+        html5QrScanner.clear();
+      } catch (_) {}
+      qrScannerRunning = false;
+    }
+
+    async function handleDecodedQr(decodedText) {
+      if (qrHandledOnce) return;
+      const value = String(decodedText || '').trim();
+      if (!value) return;
+      qrHandledOnce = true;
+
+      await stopQrScanner();
+      if (qrCameraModalInst) qrCameraModalInst.hide();
+
+      searchModeEl.value = 'machine';
+      applySearchModeUI(false);
+      input.value = value;
+      searchAndGenerate();
+    }
+
+    async function startCameraStream() {
+      qrHandledOnce = false;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        setCameraStatus('การเปิดกล้องต้องเปิดเว็บผ่าน HTTPS (เช่น https://www.rabbitworld.click) หรือเลือกรูป QR จากเครื่องแทน', true);
+        return;
+      }
+      setCameraStatus('กำลังเตรียมตัวสแกน QR Code...');
+      const qrLibReady = await ensureHtml5QrcodeLoaded();
+      if (!qrLibReady || typeof window.Html5Qrcode !== 'function') {
+        setCameraStatus('ไม่สามารถโหลดตัวสแกนกล้องได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', true);
+        return;
+      }
+
+      await stopQrScanner();
+      html5QrScanner = new window.Html5Qrcode('qr-reader-region');
+      setCameraStatus('กำลังขอสิทธิ์เปิดกล้อง...');
+
+      const scanConfig = { fps: 10, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 };
+      try {
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          scanConfig,
+          (decodedText) => { handleDecodedQr(decodedText); },
+          () => {}
+        );
+        qrScannerRunning = true;
+        setCameraStatus('ส่องกล้องไปที่ QR Code ของน้องกระต่าย');
+      } catch (err) {
+        // Fallback: ลองเปิดกล้องแรกที่มี (เช่น กล้องหน้าโน้ตบุ๊ก/มือถือ)
+        try {
+          const cameras = await window.Html5Qrcode.getCameras();
+          if (cameras && cameras.length) {
+            await html5QrScanner.start(
+              cameras[0].id,
+              scanConfig,
+              (decodedText) => { handleDecodedQr(decodedText); },
+              () => {}
+            );
+            qrScannerRunning = true;
+            setCameraStatus('ส่องกล้องไปที่ QR Code ของน้องกระต่าย');
+            return;
+          }
+        } catch (_) {}
+        setCameraStatus('ไม่สามารถเปิดกล้องได้ (กรุณาอนุญาตสิทธิ์กล้อง หรือกด "เลือกรูป QR จากเครื่อง")', true);
+      }
+    }
+
+    function openQrScanner() {
+      if (!qrCameraModalEl) return;
+      if (window.bootstrap && window.bootstrap.Modal) {
+        qrCameraModalInst = window.bootstrap.Modal.getOrCreateInstance(qrCameraModalEl);
+        qrCameraModalInst.show();
+      }
+    }
+
+    if (qrCameraModalEl) {
+      qrCameraModalEl.addEventListener('shown.bs.modal', () => {
+        startCameraStream();
+      });
+      qrCameraModalEl.addEventListener('hidden.bs.modal', () => {
+        stopQrScanner();
+      });
+    }
+
+    if (qrImageFileInput) {
+      qrImageFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        setCameraStatus('กำลังเตรียมตัวอ่าน QR Code...');
+        const qrLibReady = await ensureHtml5QrcodeLoaded();
+        if (!qrLibReady || typeof window.Html5Qrcode !== 'function') {
+          setCameraStatus('ไม่สามารถโหลดตัวอ่าน QR Code ได้', true);
+          return;
+        }
+        try {
+          setCameraStatus('กำลังอ่าน QR Code จากรูปภาพ...');
+          await stopQrScanner();
+          html5QrScanner = new window.Html5Qrcode('qr-reader-region');
+          const decoded = await html5QrScanner.scanFile(file, true);
+          await handleDecodedQr(decoded);
+        } catch (_) {
+          setCameraStatus('ไม่พบ QR Code ในรูปภาพที่เลือก กรุณาลองรูปอื่นที่ชัดขึ้น', true);
+        }
+      });
+    }
+
+    async function handleMicrochipDeepLink() {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('mc')) return;
+
+      // ใช้ Unified Machine Input Parser และ Existing Search Engine ชุดเดียวกัน
+      searchModeEl.value = 'machine';
+      applySearchModeUI(false);
+      input.value = window.location.href;
+      await searchAndGenerate();
+    }
+
+    async function initPage() {
+      applySearchModeUI(false);
+      const hasMcDeepLink = new URLSearchParams(window.location.search).has('mc');
+      if (hasMcDeepLink) {
+        // ใช้ Targeted Lookup ทันทีโดยไม่รอโหลดทั้ง collection
+        dbStatus.textContent = 'กำลังค้นหาข้อมูลจากเลขไมโครชิป...';
+        await handleMicrochipDeepLink();
+        return;
+      }
+      await loadRabbits();
+    }
+
+    window.searchAndGenerate = searchAndGenerate;
+    window.clearInput = clearInput;
+    window.copyLink = copyLink;
+    window.openQrScanner = openQrScanner;
+
+    initPage();
+  </script>
+
+</body>
+</html>

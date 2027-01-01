@@ -1,0 +1,2905 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ลงทะเบียนกระต่าย (Admin) — sarn-fun rabbit land</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --rl-ink: #1e293b;
+      --rl-muted: #64748b;
+      --rl-blue: #2563eb;
+      --rl-indigo: #4f46e5;
+      --rl-line: #e2e8f0;
+      --rl-soft: #f8fafc;
+      --rl-card: rgba(255, 255, 255, 0.96);
+      --rl-shadow: 0 14px 36px rgba(30, 58, 138, 0.08);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      color: var(--rl-ink);
+      font-family: "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(191, 219, 254, 0.42), transparent 28rem),
+        radial-gradient(circle at 94% 10%, rgba(221, 214, 254, 0.34), transparent 26rem),
+        radial-gradient(circle at 50% 100%, rgba(209, 250, 229, 0.28), transparent 30rem),
+        linear-gradient(180deg, #f6faff 0%, #f3f6fb 55%, #f8fafc 100%);
+      padding-bottom: 2.5rem;
+    }
+    #navigation-placeholder { z-index: 1030; }
+    .page-shell { max-width: 1180px; }
+
+    /* ===== Hero Admin Header ===== */
+    .admin-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f6ff 55%, #eef2ff 100%);
+      border: 1px solid rgba(199, 210, 254, 0.75);
+      border-radius: 1.35rem;
+      padding: 1.25rem 1.45rem;
+      box-shadow: var(--rl-shadow);
+    }
+    .admin-hero::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      top: -36px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-emblem {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+      color: #ffffff;
+      font-size: 1.25rem;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
+    .auth-pill-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #dbe4f0;
+      border-radius: 999px;
+      padding: 0.35rem 0.45rem 0.35rem 0.55rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .admin-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* ===== Cards & Sections ===== */
+    .form-card, .preview-card {
+      background: var(--rl-card);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 1.35rem;
+      box-shadow: var(--rl-shadow);
+    }
+    .toolbar-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 1.15rem;
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.05);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 1.1rem;
+      border-radius: 0.9rem;
+      background: linear-gradient(95deg, #eff6ff 0%, #f8faff 70%, #ffffff 100%);
+      border: 1px solid #e0ecff;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.24);
+    }
+    #registerForm hr {
+      border-color: #e9eff7;
+      opacity: 1;
+      margin: 1.5rem 0;
+    }
+
+    /* ===== Form Inputs & Buttons ===== */
+    .form-label {
+      color: #475569;
+      margin-bottom: 0.35rem;
+      font-size: 0.82rem;
+    }
+    .form-control, .form-select {
+      min-height: 40px;
+      border-color: #d8e2ee;
+      border-radius: 0.75rem;
+      color: #1e293b;
+      background-color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 0.22rem rgba(37, 99, 235, 0.13);
+    }
+    .input-group .form-control { border-radius: 0.75rem 0 0 0.75rem; }
+    .input-group .btn { border-radius: 0 0.75rem 0.75rem 0; border-color: #d8e2ee; }
+    .btn { transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
+      border-color: transparent;
+    }
+
+    /* ===== Picker Tiles (Color & Pattern) ===== */
+    .picker-tile {
+      height: 100%;
+      padding: 0.95rem 1rem;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, #fbfdff 0%, #f4f8ff 100%);
+      border: 1px solid #dbe7f7;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      display: inline-block;
+      flex-shrink: 0;
+      background: #e2e8f0;
+    }
+
+    /* ===== Photo Dropzone ===== */
+    .upload-dropzone {
+      border: 1.8px dashed #93b4dc;
+      border-radius: 1rem;
+      padding: 1.35rem 1rem;
+      text-align: center;
+      background: linear-gradient(145deg, #f8fbff 0%, #f1f7ff 100%);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .upload-dropzone:hover, .upload-dropzone.is-dragover {
+      border-color: #2563eb;
+      background: #eaf3ff;
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.12);
+    }
+    .upload-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      margin: 0 auto 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.14);
+    }
+    .upload-thumb {
+      max-width: 100%;
+      max-height: 170px;
+      border-radius: 0.8rem;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 4px;
+      border: 1px solid #dbe4f0;
+    }
+
+    /* ===== Live Passport Preview Card ===== */
+    .preview-header-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      background: linear-gradient(90deg, #eff6ff 0%, #eef2ff 100%);
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #3b5998;
+    }
+    .preview-img-frame {
+      background: linear-gradient(145deg, #f8fbff 0%, #eef4fb 100%);
+      min-height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .preview-img {
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      display: block;
+    }
+    .preview-placeholder {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: #94a3b8;
+    }
+    .trait-pill {
+      display: inline-block;
+      padding: 0.24rem 0.68rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+    .chip-pill {
+      display: inline-block;
+      padding: 0.24rem 0.7rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+    }
+    .db-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      background: #94a3b8;
+    }
+    .db-dot.online { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2); }
+    .json-drawer summary {
+      color: #64748b;
+      padding: 0.55rem 0.85rem;
+      border-radius: 0.8rem;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    .json-drawer summary:hover { color: #2563eb; border-color: #bfdbfe; }
+    #jsonPreview {
+      border: 1px solid #1e293b;
+      border-radius: 0.9rem !important;
+      line-height: 1.55;
+    }
+
+    /* ===== Color & Pattern 3-Ring Modal Widgets ===== */
+    .rw-btn, .rw-pat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .rw-btn:hover, .rw-pat-btn:hover {
+      border-color: #6366f1;
+      background: #f8fbff;
+      transform: translateY(-1px);
+    }
+    .rw-btn-primary, .rw-pat-btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+    .rw-btn-primary:hover, .rw-pat-btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .rw-pat-btn-ghost {
+      border-color: #e2e8f0;
+      color: #475569;
+      background: #f8fafc;
+    }
+    .rw-pat-btn-ghost:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    .rw-modal[hidden], .rw-pat-modal[hidden] {
+      display: none !important;
+    }
+    .rw-modal, .rw-pat-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2vw, 24px);
+      background: rgba(15, 23, 42, 0.50);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    @keyframes rwPatPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .rw-card, .rw-pat-card {
+      width: 100%;
+      max-width: min(580px, 96vw);
+      max-height: 92dvh;
+      overflow: auto;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 24px;
+      padding: clamp(16px, 2.4vw, 22px);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24), 0 4px 16px rgba(37, 99, 235, 0.08);
+      animation: rwPatPop 0.18s ease-out;
+    }
+    .rw-head, .rw-foot, .rw-pat-head, .rw-pat-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rw-head, .rw-pat-head {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eef2f7;
+    }
+    .rw-foot, .rw-pat-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eef2f7;
+    }
+    .rw-pat-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .rw-pat-title { font-size: 16px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .rw-pat-sub { font-size: 12px; color: #64748b; }
+    .rw-wheel-wrap, .rw-pat-wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .rw-wheel-wrap svg {
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      user-select: none;
+    }
+    .rw-pat-wheel-wrap svg.rw-pat-wheel {
+      width: 100%;
+      max-width: min(460px, 84vw);
+      height: auto;
+      user-select: none;
+      overflow: visible;
+    }
+    .rw-arc, .rw-pat-arc { cursor: pointer; transition: filter 0.15s ease, opacity 0.15s ease; }
+    .rw-arc:hover, .rw-pat-arc:hover { filter: brightness(1.05); }
+    .rw-arc.is-active, .rw-pat-arc.is-selected {
+      stroke: #1e293b;
+      stroke-width: 3;
+      filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.22));
+    }
+    .rw-pat-arc.is-group-active { stroke: #2563eb; stroke-width: 2.8; }
+    .rw-label, .rw-pat-label {
+      pointer-events: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      fill: #1e293b;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .rw-label.light, .rw-pat-label.light { fill: #ffffff; text-shadow: 0 1px 2px rgba(15, 23, 42, 0.35); }
+    .rw-readout, .rw-pat-readout {
+      width: 100%;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      line-height: 1.55;
+      color: #334155;
+    }
+    .rw-pat-readout-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .rw-pat-count { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; }
+    .rw-pat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .rw-pat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+      border: 1px solid #c7d2fe;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .rw-pat-chip code { font-family: ui-monospace, monospace; font-size: 10.5px; color: #4f46e5; background: transparent; }
+    .rw-pat-chip-x {
+      border: 0;
+      background: rgba(79, 70, 229, 0.14);
+      color: #3730a3;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      font-size: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .rw-pat-chip-x:hover { background: #ef4444; color: #ffffff; }
+
+    /* ===== AI gen ID card button & modal ===== */
+    .btn-ai-idcard {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #ec4899 100%);
+      color: #ffffff;
+      border: 0;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .btn-ai-idcard:hover {
+      color: #ffffff;
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.36);
+    }
+    .btn-ai-idcard:active {
+      transform: scale(0.97);
+    }
+    .idcard-preview-stage {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .idcard-preview-stage img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+    }
+
+    @media (max-width: 767.98px) {
+      .admin-hero { padding: 1rem 1.05rem; border-radius: 1.1rem; }
+      .form-card, .preview-card { border-radius: 1.1rem; }
+      .rw-foot, .rw-pat-foot { flex-wrap: wrap; }
+      .rw-foot button, .rw-pat-foot button { flex: 1 1 auto; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <!-- แถบเมนูกลางแบบติดขอบบน (โหลดจาก nav.html) -->
+  <div id="navigation-placeholder" class="sticky-top"></div>
+
+  <div class="container page-shell py-4">
+    <!-- Hero Header + Admin Auth -->
+    <div class="admin-hero d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="hero-emblem">
+          <i class="fa-solid fa-paw"></i>
+        </div>
+        <div>
+          <span class="badge rounded-pill text-bg-primary bg-opacity-10 text-primary fw-semibold mb-1" style="font-size: 11px;">
+            sarn-fun rabbit land · Admin Console
+          </span>
+          <h1 class="h4 fw-bold mb-0">ลงทะเบียนกระต่าย (Rabbit Register)</h1>
+          <p class="text-muted small mb-0 mt-1">
+            บันทึกข้อมูลตรงขึ้น Firebase Firestore — แสดงผลทันทีบนหน้ากระต่ายในฟาร์มและหน้าสแกนไมโครชิป
+          </p>
+        </div>
+      </div>
+      <div id="authBar" class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold" id="btnGoogleSignIn">
+          <i class="fa-brands fa-google me-1"></i> เข้าสู่ระบบด้วย Google
+        </button>
+      </div>
+    </div>
+
+    <div id="authWarning" class="alert alert-warning small rounded-4 border-0 shadow-sm d-none mb-3"></div>
+    <div id="statusAlert" class="alert small rounded-4 border-0 shadow-sm d-none mb-3"></div>
+
+    <!-- แถบเลือกแก้ไขกระต่ายเดิม หรือสร้างตัวใหม่ -->
+    <div class="toolbar-card px-3 py-3 mb-4 d-flex flex-wrap align-items-center gap-2">
+      <label for="existingSelect" class="small fw-semibold text-secondary mb-0">
+        <i class="fa-solid fa-database text-primary me-1"></i>จัดการข้อมูล:
+      </label>
+      <select id="existingSelect" class="form-select form-select-sm" style="max-width: 310px;">
+        <option value="">-- สร้างกระต่ายตัวใหม่ --</option>
+      </select>
+      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold" id="btnNewRabbit">
+        <i class="fa-solid fa-plus me-1"></i> ตัวใหม่ (รันรหัสถัดไป)
+      </button>
+      <span id="dbCountBadge" class="badge rounded-pill text-bg-light border text-secondary ms-auto px-3 py-2 fw-semibold">
+        <span class="db-dot"></span>กำลังโหลด...
+      </span>
+    </div>
+
+    <div class="row g-4">
+      <!-- คอลัมน์ซ้าย: ฟอร์มลงทะเบียน -->
+      <div class="col-12 col-lg-7">
+        <form id="registerForm" class="card form-card">
+          <div class="card-body p-3 p-md-4">
+
+            <div class="section-head">
+              <span class="step-badge">1</span>
+              <span>ข้อมูลพื้นฐาน &amp; ไมโครชิป</span>
+            </div>
+            <div class="row g-3 mb-2">
+              <div class="col-6 col-md-4">
+                <label class="form-label fw-semibold" for="farmIdInput">Farm ID</label>
+                <input type="text" class="form-control form-control-sm" id="farmIdInput" value="sarn-fun" required maxlength="40">
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label fw-semibold" for="rabbitIdInput">รหัสกระต่าย (rabbit_id)</label>
+                <input type="text" class="form-control form-control-sm" id="rabbitIdInput" placeholder="rb-003" required maxlength="40">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold" for="fullIdPreview">Document ID</label>
+                <input type="text" class="form-control form-control-sm bg-light font-monospace text-secondary" id="fullIdPreview" readonly>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold" for="nameInput">ชื่อน้องกระต่าย <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-sm" id="nameInput" placeholder="เช่น โมจิ" required maxlength="100">
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold" for="breedSelect">สายพันธุ์ (breed_enum) <span class="text-danger">*</span></label>
+                <select class="form-select form-select-sm" id="breedSelect" required></select>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label fw-semibold" for="genderSelect">เพศ</label>
+                <select class="form-select form-select-sm" id="genderSelect">
+                  <option value="-">ไม่ระบุ (-)</option>
+                  <option value="ผู้">ผู้</option>
+                  <option value="เมีย">เมีย</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label fw-semibold" for="birthDateInput">วันเกิด</label>
+                <input type="date" class="form-control form-control-sm" id="birthDateInput">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold" for="visibilitySelect">การแสดงผล</label>
+                <select class="form-select form-select-sm" id="visibilitySelect">
+                  <option value="public">Public (แสดงหน้าเว็บ)</option>
+                  <option value="private">Private (เฉพาะแอดมิน)</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold" for="microchipInput">
+                  <i class="fa-solid fa-microchip text-primary me-1"></i>เลขไมโครชิป 15 หลัก
+                  <span class="text-muted fw-normal">(ยิงสแกนได้แม้แป้นเป็นภาษาไทย)</span>
+                </label>
+                <div class="input-group input-group-sm">
+                  <input type="text" class="form-control font-monospace" id="microchipInput" placeholder="เช่น 901020001985833" autocomplete="off" maxlength="60">
+                  <button type="button" class="btn btn-outline-secondary px-3" id="btnCleanChip">ตัด 15 หลัก</button>
+                </div>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold" for="mottoInput">คำโปรย / แนะนำตัว</label>
+                <input type="text" class="form-control form-control-sm" id="mottoInput" placeholder="เช่น น่ารัก ขี้อ้อน ชอบกินแครอท" maxlength="300">
+              </div>
+            </div>
+
+            <hr>
+            <div class="section-head">
+              <span class="step-badge">2</span>
+              <span>สีและลวดลาย (วงล้อ 3 วง)</span>
+            </div>
+            <div class="row g-3 mb-2">
+              <div class="col-12 col-md-6">
+                <div class="picker-tile">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <span class="small fw-bold text-secondary">🎨 สีขน (color_enum)</span>
+                    <button type="button" class="btn btn-link btn-sm text-secondary text-decoration-none p-0" id="btnClearColor" style="font-size:12px;">ล้างค่า</button>
+                  </div>
+                  <button type="button" class="rw-btn w-100 justify-content-between" id="btnOpenColorWidget">
+                    <span class="d-flex align-items-center gap-2 text-truncate">
+                      <span id="selectedColorSwatch" class="swatch-dot"></span>
+                      <span id="selectedColorText" class="text-truncate">ไม่ระบุ (UNSPECIFIED)</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-right text-muted" style="font-size: 11px;"></i>
+                  </button>
+                  <input type="hidden" id="colorGroupInput" value="SELF" />
+                  <input type="hidden" id="colorEnumInput" value="UNSPECIFIED" />
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="picker-tile">
+                  <div class="d-flex align-items-center justify-content-between">
+                    <span class="small fw-bold text-secondary">🐰 ลวดลาย (pattern_enums)</span>
+                    <button type="button" class="btn btn-link btn-sm text-secondary text-decoration-none p-0" id="btnClearPattern" style="font-size:12px;">ล้างลาย</button>
+                  </div>
+                  <button type="button" class="rw-pat-btn w-100 justify-content-between" id="btnOpenPatternWidget">
+                    <span id="selectedPatternText" class="text-truncate">ไม่มีลวดลาย</span>
+                    <i class="fa-solid fa-chevron-right text-muted" style="font-size: 11px;"></i>
+                  </button>
+                  <input type="hidden" id="patternGroupInput" value="" />
+                  <input type="hidden" id="patternEnumsInput" value="[]" />
+                </div>
+              </div>
+            </div>
+
+            <hr>
+            <div class="section-head">
+              <span class="step-badge">3</span>
+              <span>รูปภาพ ราคา และข้อมูลการดูแล</span>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold" for="priceStatusSelect">สถานะราคา</label>
+                <select class="form-select form-select-sm" id="priceStatusSelect">
+                  <option value="NOT_FOR_SALE">ไม่ได้เปิดขาย (NOT_FOR_SALE)</option>
+                  <option value="FOR_SALE">เปิดขาย (FOR_SALE)</option>
+                  <option value="RESERVED">จองแล้ว (RESERVED)</option>
+                  <option value="CONTACT">สอบถามราคา (CONTACT)</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold" for="priceAmountInput">ราคา (บาท)</label>
+                <input type="number" class="form-control form-control-sm" id="priceAmountInput" placeholder="เว้นว่างได้" min="0" max="10000000" step="1">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold d-block">อัปโหลดรูปกระต่าย (Upload Picture)</label>
+                <div id="uploadDropzone" class="upload-dropzone">
+                  <input type="file" id="photoFileInput" accept="image/*" class="d-none">
+                  <div id="uploadEmptyState">
+                    <div class="upload-icon-circle">
+                      <i class="fa-solid fa-camera fa-lg"></i>
+                    </div>
+                    <div class="small fw-semibold text-dark">คลิกเพื่อเลือกรูป หรือ ลากรูปมาวางที่นี่</div>
+                    <div class="text-muted mt-1" style="font-size: 11.5px;">รองรับ JPG / PNG / WebP — ย่อและบีบอัดอัตโนมัติ (ฟรี ไม่ต้องใช้ Storage)</div>
+                  </div>
+                  <div id="uploadPreviewWrap" class="d-none">
+                    <img id="uploadThumb" class="upload-thumb mb-2" alt="uploaded preview">
+                    <div id="uploadMeta" class="small text-success fw-semibold mb-2"></div>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" id="btnChangePhoto">เปลี่ยนรูป</button>
+                      <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold btn-ai-idcard" id="btnGenIdCard">
+                        <i class="fa-solid fa-wand-magic-sparkles me-1"></i> AI gen ID card
+                      </button>
+                      <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" id="btnClearPhoto">ลบรูป</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold" for="cardImageInput">หรือระบุ Path รูปการ์ด / URL รูปภาพเอง</label>
+                <input type="text" class="form-control form-control-sm" id="cardImageInput" placeholder="images/cards/rb003.jpg หรือ https://..." maxlength="300">
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold" for="traitsInput">จุดเด่น (คั่นด้วย ,)</label>
+                <input type="text" class="form-control form-control-sm" id="traitsInput" placeholder="ขนาดตัวเล็ก, หูสั้น">
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold" for="temperamentInput">นิสัย (คั่นด้วย ,)</label>
+                <input type="text" class="form-control form-control-sm" id="temperamentInput" placeholder="ขี้สงสัย, เชื่อง, ร่าเริง">
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold" for="dietStapleInput">อาหารหลัก</label>
+                <input type="text" class="form-control form-control-sm" id="dietStapleInput" placeholder="หญ้าทิโมธี + อาหารเม็ด" maxlength="300">
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold" for="dietTreatsInput">ของโปรด (คั่นด้วย ,)</label>
+                <input type="text" class="form-control form-control-sm" id="dietTreatsInput" placeholder="แครอทอบแห้ง, ใบเตย">
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold" for="dietNotesInput">หมายเหตุการดูแล</label>
+                <input type="text" class="form-control form-control-sm" id="dietNotesInput" placeholder="น้ำสะอาดเติมใหม่ทุกวัน" maxlength="500">
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top align-items-center">
+              <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold" id="btnSaveFirestore">
+                <i class="fa-solid fa-cloud-arrow-up me-1"></i> บันทึกขึ้น Firebase Firestore
+              </button>
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-2" id="btnCopyJson">
+                <i class="fa-regular fa-copy me-1"></i> คัดลอก JSON
+              </button>
+              <button type="button" class="btn btn-outline-danger rounded-pill px-3 py-2 ms-auto d-none" id="btnDeleteDoc">
+                <i class="fa-solid fa-trash me-1"></i> ลบจาก Firestore
+              </button>
+            </div>
+            <div id="bottomStatusAlert" class="alert small rounded-4 border-0 d-none mt-3 mb-0"></div>
+          </div>
+        </form>
+      </div>
+
+      <!-- คอลัมน์ขวา: พรีวิวการ์ดแบบเรียลไทม์ -->
+      <div class="col-12 col-lg-5">
+        <div class="position-sticky" style="top: 76px;">
+          <div class="card preview-card overflow-hidden">
+            <div class="preview-header-strip">
+              <span><i class="fa-regular fa-eye me-1"></i> พรีวิวการ์ดโปรไฟล์จริง</span>
+              <span class="badge rounded-pill text-bg-light border text-secondary">Live Preview</span>
+            </div>
+            <div id="livePreviewCard"></div>
+          </div>
+
+          <div class="mt-3">
+            <details class="json-drawer small">
+              <summary class="fw-semibold"><i class="fa-solid fa-code me-1"></i> ดูโครงสร้าง JSON ที่จะบันทึก</summary>
+              <pre id="jsonPreview" class="bg-dark text-light p-3 mt-2 mb-0" style="font-size: 11px; max-height: 280px; overflow: auto;"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Color 3-Ring Widget -->
+  <div id="colorWidgetModal" class="rw-modal" hidden role="dialog" aria-modal="true" aria-label="เลือกสีกระต่าย">
+    <div class="rw-card">
+      <div class="rw-head">
+        <div class="rw-pat-title-wrap">
+          <span class="rw-pat-title">🎨 เลือกสีกระต่าย</span>
+          <span class="rw-pat-sub">วงกลาง: เลือกกลุ่มสี · วงนอก: เลือกเฉดสีที่ต้องการ</span>
+        </div>
+        <button type="button" class="rw-btn rw-pat-btn-ghost" id="btnCloseColorWidget">✕ ปิด</button>
+      </div>
+      <div id="widgetWheelMount" class="rw-wheel-wrap"></div>
+      <div class="rw-foot">
+        <button type="button" class="rw-btn rw-pat-btn-ghost" id="btnResetColorWidget">↺ รีเซ็ตเป็นดำสนิท</button>
+        <button type="button" class="rw-btn rw-btn-primary" id="btnConfirmColorWidget">✓ ยืนยันสี</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Pattern 3-Ring Widget -->
+  <div id="patternWidgetModal" class="rw-pat-modal" hidden role="dialog" aria-modal="true" aria-label="เลือกลายกระต่าย">
+    <div class="rw-pat-card">
+      <div class="rw-pat-head">
+        <div class="rw-pat-title-wrap">
+          <span class="rw-pat-title">🐰 เลือกลายกระต่าย</span>
+          <span class="rw-pat-sub">วงกลาง: เลือกกลุ่มลาย · วงนอก: แตะเพื่อเลือกหรือยกเลิกได้หลายลาย</span>
+        </div>
+        <button type="button" class="rw-pat-btn rw-pat-btn-ghost" id="btnClosePatternWidget">✕ ปิด</button>
+      </div>
+      <div id="rwPatternWheelMount" class="rw-pat-wheel-wrap"></div>
+      <div class="rw-pat-foot">
+        <button type="button" class="rw-pat-btn rw-pat-btn-ghost" id="btnResetPatternWidget">↺ รีเซ็ต (ไม่มีลวดลาย)</button>
+        <button type="button" class="rw-pat-btn rw-pat-btn-primary" id="btnConfirmPatternWidget">✓ ยืนยันลาย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: AI gen Rabbitland ID Card Preview -->
+  <div class="modal fade" id="idCardGenModal" tabindex="-1" aria-labelledby="idCardGenModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-2">
+          <div>
+            <h2 class="modal-title h5 fw-bold mb-0" id="idCardGenModalLabel">
+              <i class="fa-solid fa-wand-magic-sparkles text-primary me-1"></i> Rabbitland ID Card (Auto Generated)
+            </h2>
+            <div class="small text-muted" id="idCardGenMeta">สร้างจากรูปกระต่าย + ข้อมูลในฟอร์ม + QR Code จริง</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+        </div>
+        <div class="modal-body pt-1 pb-4 px-3 px-md-4">
+          <div class="idcard-preview-stage mb-3">
+            <img id="idCardGenImg" alt="Generated Rabbitland ID Card">
+          </div>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" id="btnUseGeneratedCard">
+              <i class="fa-solid fa-check me-1"></i> ใช้การ์ดนี้ในฟอร์ม
+            </button>
+            <button type="button" class="btn btn-outline-primary rounded-pill px-3 fw-semibold" id="btnDownloadIdCard">
+              <i class="fa-solid fa-download me-1"></i> ดาวน์โหลด PNG (HD)
+            </button>
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" id="btnRestoreRawPhoto">
+              <i class="fa-solid fa-rotate-left me-1"></i> ใช้รูปปกติเดิม
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- โหลด nav.html -->
+  <script>
+    fetch("nav.html", { cache: "no-store" })
+      .then((res) => res.text())
+      .then((html) => {
+        document.getElementById("navigation-placeholder").innerHTML = html;
+      })
+      .catch((err) => console.error("Error loading nav:", err));
+  </script>
+
+  <!-- วงล้อเลือกสี 3 วง (จาก color_widget.html) -->
+  <script>
+  (() => {
+    const GROUPS = [
+      { key: "SELF",        label: "สีพื้น",    fill: "#e2e8f0" },
+      { key: "AGOUTI",      label: "อะกูติ",    fill: "#fde68a" },
+      { key: "SHADED",      label: "เฉด",       fill: "#fed7aa" },
+      { key: "TAN_PATTERN", label: "สร้อย/แทน", fill: "#fecdd3" },
+      { key: "AOV_MARKED",  label: "ลาย/AOV",   fill: "#ddd6fe" }
+    ];
+    const COLORS = [
+      { enumVal: "SELF_BLACK",           group: "SELF",        name: "ดำสนิท",        hex: "#171717", dark: true },
+      { enumVal: "SELF_BLUE",            group: "SELF",        name: "บลู",           hex: "#4b5568", dark: true },
+      { enumVal: "SELF_CHOCOLATE",       group: "SELF",        name: "ช็อกโกแลต",     hex: "#5c3a28", dark: true },
+      { enumVal: "SELF_LILAC",           group: "SELF",        name: "ไลแลค",         hex: "#b8a9b8", dark: false },
+      { enumVal: "SELF_WHITE_BEW",       group: "SELF",        name: "ขาวตาฟ้า",      hex: "#f8fafc", dark: false },
+      { enumVal: "SELF_WHITE_REW",       group: "SELF",        name: "ขาวตาแดง",      hex: "#fff1f2", dark: false },
+      { enumVal: "AGOUTI_CHESTNUT",      group: "AGOUTI",      name: "เชสต์นัต",      hex: "#8b5a2b", dark: true },
+      { enumVal: "AGOUTI_CHINCHILLA",    group: "AGOUTI",      name: "ชินชิลล่า",     hex: "#8e969e", dark: true },
+      { enumVal: "AGOUTI_OPAL",          group: "AGOUTI",      name: "โอปอล",         hex: "#7c8fa6", dark: true },
+      { enumVal: "AGOUTI_LYNX",          group: "AGOUTI",      name: "ลินซ์",         hex: "#d6a47c", dark: false },
+      { enumVal: "AGOUTI_SQUIRREL",      group: "AGOUTI",      name: "สควีเรล",       hex: "#6b7f93", dark: true },
+      { enumVal: "SHADED_TORTOISESHELL", group: "SHADED",      name: "ทอร์ต",         hex: "#b45309", dark: true },
+      { enumVal: "SHADED_SABLE_POINT",   group: "SHADED",      name: "เซเบิลพอยต์",   hex: "#efe6d8", dark: false },
+      { enumVal: "SHADED_SIAMESE_SABLE", group: "SHADED",      name: "สยามเซเบิล",    hex: "#6d3b2e", dark: true },
+      { enumVal: "SHADED_SMOKE_PEARL",   group: "SHADED",      name: "สโมกเพิร์ล",    hex: "#9ca3af", dark: false },
+      { enumVal: "TAN_OTTER",            group: "TAN_PATTERN", name: "ออตเตอร์",       hex: "#27272a", dark: true },
+      { enumVal: "TAN_SILVER_MARTEN",    group: "TAN_PATTERN", name: "ซิลเวอร์มาร์เทน", hex: "#334155", dark: true },
+      { enumVal: "TAN_TAN",              group: "TAN_PATTERN", name: "แทน",           hex: "#3f1d14", dark: true },
+      { enumVal: "AOV_ORANGE",           group: "AOV_MARKED",  name: "ส้มสด",         hex: "#ea580c", dark: true },
+      { enumVal: "AOV_FAWN",             group: "AOV_MARKED",  name: "ฟางข้าว",       hex: "#eab308", dark: false },
+      { enumVal: "AOV_CREAM",            group: "AOV_MARKED",  name: "ครีมอ่อน",      hex: "#fef3c7", dark: false },
+      { enumVal: "AOV_HIMALAYAN",        group: "AOV_MARKED",  name: "หิมาลายัน",     hex: "#f1f5f9", dark: false },
+      { enumVal: "AOV_STEEL",            group: "AOV_MARKED",  name: "สตีล",          hex: "#374151", dark: true },
+      { enumVal: "MARKED_BROKEN",        group: "AOV_MARKED",  name: "ลายด่าง",        hex: "#57534e", dark: true },
+      { enumVal: "MARKED_DUTCH",         group: "AOV_MARKED",  name: "ดัตช์",         hex: "#1f2937", dark: true },
+      { enumVal: "MARKED_HOTOT",         group: "AOV_MARKED",  name: "ฮอตอต",         hex: "#e5e7eb", dark: false }
+    ];
+    window.RW_COLORS = COLORS;
+
+    const mount = document.getElementById("widgetWheelMount");
+    mount.innerHTML = `
+      <svg viewBox="-245 -245 490 490" role="group" aria-label="ตัวเลือกสีกระต่าย 3 วง">
+        <defs>
+          <radialGradient id="rwShadedGrad" cx="50%" cy="85%" r="65%">
+            <stop offset="0%" stop-color="#1f1612" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#1f1612" stop-opacity="0" />
+          </radialGradient>
+          <filter id="rwColorSoftShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10" />
+          </filter>
+        </defs>
+        <g filter="url(#rwColorSoftShadow)">
+          <g id="rwOuterRing"></g>
+          <g id="rwMiddleRing"></g>
+        </g>
+        <g id="rwInnerCore">
+          <circle id="rwCoreSwatch" r="68" fill="#171717" stroke="#0f172a" stroke-width="2" />
+          <circle id="rwCoreOverlay" r="68" fill="transparent" />
+          <text id="rwCoreTitle" y="-10" text-anchor="middle" font-size="14" font-weight="700">-</text>
+          <text id="rwCoreGroup" y="10" text-anchor="middle" font-size="11">-</text>
+          <text id="rwCoreEnum" y="28" text-anchor="middle" font-size="10">-</text>
+        </g>
+      </svg>
+      <div class="rw-readout" id="rwPickerOutput"></div>
+    `;
+
+    const modal = document.getElementById("colorWidgetModal");
+    const btnOpen = document.getElementById("btnOpenColorWidget");
+    const btnClose = document.getElementById("btnCloseColorWidget");
+    const btnConfirm = document.getElementById("btnConfirmColorWidget");
+    const btnReset = document.getElementById("btnResetColorWidget");
+    const groupInput = document.getElementById("colorGroupInput");
+    const enumInput = document.getElementById("colorEnumInput");
+    const selectedText = document.getElementById("selectedColorText");
+    const selectedSwatch = document.getElementById("selectedColorSwatch");
+
+    const validGroup = (key) => GROUPS.some((g) => g.key === key) ? key : "SELF";
+    let activeGroup = validGroup(groupInput.value);
+    let activeColor = COLORS.find((c) => c.enumVal === enumInput.value) || COLORS[0];
+
+    const polar = (r, deg) => {
+      const rad = ((deg - 90) * Math.PI) / 180;
+      return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+    };
+    const donut = (rIn, rOut, start, end) => {
+      const p1 = polar(rOut, start), p2 = polar(rOut, end), p3 = polar(rIn, end), p4 = polar(rIn, start);
+      const large = end - start > 180 ? 1 : 0;
+      return `M ${p1.x} ${p1.y} A ${rOut} ${rOut} 0 ${large} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rIn} ${rIn} 0 ${large} 0 ${p4.x} ${p4.y} Z`;
+    };
+
+    function renderRings() {
+      const middleEl = document.getElementById("rwMiddleRing");
+      const outerEl = document.getElementById("rwOuterRing");
+      middleEl.innerHTML = "";
+      outerEl.innerHTML = "";
+
+      const gStep = 360 / GROUPS.length;
+      GROUPS.forEach((g, i) => {
+        const start = i * gStep, end = start + gStep;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", donut(74, 132, start, end));
+        path.setAttribute("fill", g.fill);
+        path.setAttribute("stroke", "#ffffff");
+        path.setAttribute("stroke-width", "2.5");
+        path.setAttribute("class", `rw-arc ${g.key === activeGroup ? "is-active" : ""}`);
+        path.addEventListener("click", () => {
+          activeGroup = g.key;
+          activeColor = COLORS.find((c) => c.group === activeGroup) || COLORS[0];
+          updateCore();
+          renderRings();
+        });
+        middleEl.appendChild(path);
+
+        const mid = polar(103, start + gStep / 2);
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", mid.x);
+        t.setAttribute("y", mid.y);
+        t.setAttribute("class", "rw-label");
+        t.textContent = g.label;
+        middleEl.appendChild(t);
+      });
+
+      const list = COLORS.filter((c) => c.group === activeGroup);
+      const cStep = 360 / list.length;
+      list.forEach((c, i) => {
+        const start = i * cStep, end = start + cStep;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", donut(138, 222, start, end));
+        path.setAttribute("fill", c.hex);
+        path.setAttribute("stroke", "#ffffff");
+        path.setAttribute("stroke-width", "2.5");
+        path.setAttribute("class", `rw-arc ${c.enumVal === activeColor.enumVal ? "is-active" : ""}`);
+        path.addEventListener("click", () => {
+          activeColor = c;
+          updateCore();
+          renderRings();
+        });
+        outerEl.appendChild(path);
+
+        const mid = polar(180, start + cStep / 2);
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", mid.x);
+        t.setAttribute("y", mid.y);
+        t.setAttribute("class", `rw-label ${c.dark ? "light" : ""}`);
+        t.textContent = c.name;
+        outerEl.appendChild(t);
+      });
+    }
+
+    function updateCore() {
+      const grp = GROUPS.find((g) => g.key === activeGroup) || GROUPS[0];
+      document.getElementById("rwCoreSwatch").setAttribute("fill", activeColor.hex);
+      document.getElementById("rwCoreOverlay").setAttribute("fill", activeGroup === "SHADED" ? "url(#rwShadedGrad)" : "transparent");
+      const fg = activeColor.dark ? "#ffffff" : "#0f172a";
+      document.getElementById("rwCoreTitle").textContent = activeColor.name;
+      document.getElementById("rwCoreTitle").setAttribute("fill", fg);
+      document.getElementById("rwCoreGroup").textContent = `${grp.label} (${activeGroup})`;
+      document.getElementById("rwCoreGroup").setAttribute("fill", fg);
+      document.getElementById("rwCoreEnum").textContent = activeColor.enumVal;
+      document.getElementById("rwCoreEnum").setAttribute("fill", activeColor.dark ? "#fde68a" : "#92400e");
+      document.getElementById("rwPickerOutput").innerHTML =
+        `เลือกแล้ว: <strong>${activeColor.name}</strong> · <code>${activeGroup}</code> · <code>${activeColor.enumVal}</code>`;
+    }
+
+    function openModal() {
+      const found = COLORS.find((c) => c.enumVal === enumInput.value);
+      activeGroup = found ? found.group : validGroup(groupInput.value);
+      activeColor = found || COLORS.find((c) => c.group === activeGroup) || COLORS[0];
+      updateCore();
+      renderRings();
+      modal.hidden = false;
+      btnConfirm.focus();
+    }
+    function closeModal() {
+      modal.hidden = true;
+      btnOpen.focus();
+    }
+
+    btnOpen.addEventListener("click", openModal);
+    btnClose.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    btnConfirm.addEventListener("click", () => {
+      groupInput.value = activeGroup;
+      enumInput.value = activeColor.enumVal;
+      selectedText.textContent = `${activeColor.name} (${activeColor.enumVal})`;
+      if (selectedSwatch) selectedSwatch.style.background = activeColor.hex;
+      document.dispatchEvent(new CustomEvent("rabbit:color-selected", {
+        detail: { color_group: activeGroup, color_enum: activeColor.enumVal }
+      }));
+      closeModal();
+    });
+    btnReset.addEventListener("click", () => {
+      activeGroup = "SELF";
+      activeColor = COLORS[0];
+      updateCore();
+      renderRings();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!modal.hidden && e.key === "Escape") closeModal();
+    });
+  })();
+  </script>
+
+  <!-- วงล้อเลือกลาย 3 วง (จาก pattern_widget.html) -->
+  <script>
+  (() => {
+    const PATTERN_GROUPS = [
+      { key: "BROKEN",            label: "Broken",  fill: "#dbeafe" },
+      { key: "DUTCH",             label: "Dutch",   fill: "#fef3c7" },
+      { key: "SPOT_CHECKERED",    label: "จุด/ลาย",  fill: "#ffedd5" },
+      { key: "POINTED_HIMALAYAN", label: "Pointed", fill: "#ffe4e6" },
+      { key: "OTHER_MARKINGS",    label: "อื่นๆ",    fill: "#ede9fe" }
+    ];
+    const PATTERNS = [
+      { enumVal: "BROKEN_BLANKET",      group: "BROKEN",            name: "Blanket",      fill: "#93c5fd", dark: false, draw: "blanket",     desc: "แผ่นหลังสีเข้มเป็นผืนใหญ่คล้ายผ้าห่ม แต้มรอบตา จมูก และหู" },
+      { enumVal: "BROKEN_SPOTTED",      group: "BROKEN",            name: "Spotted",      fill: "#bfdbfe", dark: false, draw: "spotted",     desc: "พื้นขาวเป็นหลัก มีจุดสีกระจายเป็นหย่อมๆ ตามลำตัว" },
+      { enumVal: "BROKEN_CHARLIE",      group: "BROKEN",            name: "Charlie",      fill: "#e0f2fe", dark: false, draw: "charlie",     desc: "ขาวเกือบทั้งตัว (>90%) เหลือแต้มเล็กน้อยที่หู/ตา/จมูก" },
+      { enumVal: "BROKEN_BOOTED",       group: "BROKEN",            name: "Booted",       fill: "#475569", dark: true,  draw: "booted",      desc: "พื้นที่สีมาก (>70%) ลามถึงขาและอุ้งเท้า" },
+      { enumVal: "DUTCH_CLASSIC",       group: "DUTCH",             name: "Dutch",        fill: "#f59e0b", dark: true,  draw: "dutch",       desc: "หน้ามี Blaze ขาว อก/ขาหน้าขาว สะโพก-ขาหลังเข้ม ถุงเท้าหลังขาว" },
+      { enumVal: "SPOT_ENGLISH_SPOT",   group: "SPOT_CHECKERED",    name: "English Spot", fill: "#fb923c", dark: true,  draw: "spots_line",  desc: "หน้ามี Butterfly/วงรอบตา/แก้ม ตัวมี Herringbone และ Chain of spots" },
+      { enumVal: "SPOT_CHECKERED",      group: "SPOT_CHECKERED",    name: "Checkered",    fill: "#ea580c", dark: true,  draw: "spots_line",  desc: "ลายจุดและแถบสันหลังแบบ Checkered Giant" },
+      { enumVal: "POINTED_EARS",        group: "POINTED_HIMALAYAN", name: "หู",           fill: "#fda4af", dark: false, draw: "pointed_ears",desc: "แต้มสีเข้มเฉพาะใบหูทั้งสองข้าง" },
+      { enumVal: "POINTED_FEET",        group: "POINTED_HIMALAYAN", name: "เท้า",         fill: "#fb7185", dark: true,  draw: "pointed_feet",desc: "แต้มสีเข้มเฉพาะขาและอุ้งเท้า" },
+      { enumVal: "POINTED_NOSE",        group: "POINTED_HIMALAYAN", name: "จมูก",         fill: "#e11d48", dark: true,  draw: "pointed_nose",desc: "แต้มสีเข้มเฉพาะปลายจมูก" },
+      { enumVal: "POINTED_BACK_STRIPE", group: "POINTED_HIMALAYAN", name: "แถบหลัง",      fill: "#be123c", dark: true,  draw: "pointed_back",desc: "แถบสีเข้มพาดตามแนวสันหลัง/หาง" },
+      { enumVal: "OTHER_TRI_HARLEQUIN", group: "OTHER_MARKINGS",    name: "Tri/Harlequin",fill: "#8b5cf6", dark: true,  draw: "harlequin",   desc: "3 สี (ขาว ส้ม/เหลือง ดำ/น้ำตาล) สลับกันคล้ายตารางหรือแม่วัว" },
+      { enumVal: "OTHER_HOTOT",         group: "OTHER_MARKINGS",    name: "Hotot",        fill: "#ddd6fe", dark: false, draw: "hotot",       desc: "ขาวบริสุทธิ์ทั้งตัว มีขอบตาสีดำสนิทวงเดียว" },
+      { enumVal: "OTHER_TAN_OTTER",     group: "OTHER_MARKINGS",    name: "Tan/Otter",    fill: "#6d28d9", dark: true,  draw: "tan",         desc: "หลังเข้ม มีสร้อยคอ ใต้คาง ขอบตา และใต้ท้องสีอ่อน" }
+    ];
+    window.RW_PATTERNS = PATTERNS;
+
+    const mount = document.getElementById("rwPatternWheelMount");
+    mount.innerHTML = `
+      <svg class="rw-pat-wheel" viewBox="-245 -245 490 490" role="group" aria-label="ตัวเลือกลายกระต่าย 3 วง">
+        <defs>
+          <clipPath id="rwPatInnerClip"><circle cx="0" cy="0" r="72" /></clipPath>
+          <linearGradient id="rwPatSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#e0f2fe" />
+            <stop offset="68%" stop-color="#f8fafc" />
+            <stop offset="100%" stop-color="#dcfce7" />
+          </linearGradient>
+          <filter id="rwPatSoftShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.10" />
+          </filter>
+          <filter id="rwPatCoreShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1e293b" flood-opacity="0.16" />
+          </filter>
+        </defs>
+        <g filter="url(#rwPatSoftShadow)">
+          <g id="rwPatOuterRing"></g>
+          <g id="rwPatMiddleRing"></g>
+        </g>
+        <g id="rwPatInnerCore" filter="url(#rwPatCoreShadow)">
+          <circle cx="0" cy="0" r="75" fill="#ffffff" stroke="#e2e8f0" stroke-width="3" />
+          <g id="rwPatCoreArt" clip-path="url(#rwPatInnerClip)"></g>
+          <circle cx="0" cy="0" r="72" fill="none" stroke="#334155" stroke-width="2.2" />
+        </g>
+      </svg>
+      <div class="rw-pat-readout" id="rwPatReadout"></div>
+    `;
+
+    const modal = document.getElementById("patternWidgetModal");
+    const btnOpen = document.getElementById("btnOpenPatternWidget");
+    const btnClose = document.getElementById("btnClosePatternWidget");
+    const btnConfirm = document.getElementById("btnConfirmPatternWidget");
+    const btnReset = document.getElementById("btnResetPatternWidget");
+    const groupInput = document.getElementById("patternGroupInput");
+    const enumsInput = document.getElementById("patternEnumsInput");
+    const selectedText = document.getElementById("selectedPatternText");
+
+    const parseSavedEnums = () => {
+      try {
+        const parsed = JSON.parse(enumsInput.value || "[]");
+        return Array.isArray(parsed) ? parsed.filter((v) => PATTERNS.some((p) => p.enumVal === v)) : [];
+      } catch {
+        return [];
+      }
+    };
+
+    let activeGroup = "BROKEN";
+    let selectedEnums = new Set(parseSavedEnums());
+    let lastFocusedEnum = [...selectedEnums][0] || "";
+
+    const polar = (r, deg) => {
+      const rad = ((deg - 90) * Math.PI) / 180;
+      return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+    };
+    const donutHalf = (rIn, rOut, start, end) => {
+      const p1 = polar(rOut, start), p2 = polar(rOut, end), p3 = polar(rIn, end), p4 = polar(rIn, start);
+      const large = end - start > 180 ? 1 : 0;
+      return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOut} ${rOut} 0 ${large} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rIn} ${rIn} 0 ${large} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+    };
+
+    function drawCoreRabbit(enumList) {
+      const art = document.getElementById("rwPatCoreArt");
+      const rabbitBase = "images/widgets/rabbit_base.png";
+      const ink = "#514653";
+
+      const overlays = {
+        blanket: `
+          <path d="M 360 470 C 430 390 590 355 735 390 C 850 418 930 520 930 640 C 860 715 710 725 570 685 C 445 650 365 575 360 470Z" fill="${ink}" opacity=".91"/>
+          <ellipse cx="1080" cy="405" rx="34" ry="43" fill="${ink}"/>
+          <path d="M 708 105 C 720 86 747 92 766 119 C 793 158 817 220 837 286 C 817 304 792 307 770 292 C 741 247 718 180 708 105Z
+                   M 884 54 C 902 43 922 58 938 88 C 957 127 968 183 968 235 C 950 254 930 263 911 252 C 900 190 892 119 884 54Z" fill="${ink}"/>
+        `,
+        spotted: `
+          <ellipse cx="450" cy="485" rx="55" ry="36" transform="rotate(-18 450 485)" fill="${ink}"/>
+          <ellipse cx="610" cy="575" rx="49" ry="34" transform="rotate(16 610 575)" fill="${ink}"/>
+          <circle cx="760" cy="475" r="31" fill="${ink}"/>
+          <ellipse cx="850" cy="640" rx="43" ry="29" fill="${ink}"/>
+          <circle cx="1080" cy="405" r="28" fill="${ink}"/>
+        `,
+        charlie: `
+          <circle cx="365" cy="575" r="20" fill="${ink}"/>
+          <path d="M 685 325 Q 725 280 748 335 L 742 380 L 700 378Z M 850 330 Q 895 285 920 340 L 910 380 L 865 378Z" fill="${ink}"/>
+          <ellipse cx="1080" cy="405" rx="24" ry="32" fill="${ink}"/>
+        `,
+        booted: `
+          <path d="M 230 560 C 390 440 610 420 800 470 C 930 520 1010 690 1000 850 L 900 985 L 300 985Z" fill="${ink}" opacity=".94"/>
+          <path d="M 330 835 Q 455 900 600 850 L 650 985 L 300 985Z M 800 840 Q 925 900 1030 825 L 1110 985 L 770 985Z" fill="#fff"/>
+        `,
+        dutch: `
+          <path d="M 600 455 C 730 390 900 425 970 565 C 1010 660 980 800 900 900 L 650 900 L 620 700Z" fill="${ink}"/>
+          <path d="M 920 300 Q 1030 250 1120 330 L 1100 430 L 950 455Z" fill="#fff"/>
+          <path d="M 680 95 L 755 100 L 790 350 L 715 360Z M 835 85 L 920 90 L 915 350 L 845 350Z" fill="${ink}"/>
+        `,
+        spots_line: `
+          <path d="M 390 455 C 520 370 700 375 870 470" fill="none" stroke="${ink}" stroke-width="28" stroke-linecap="round"/>
+          <circle cx="410" cy="525" r="20" fill="${ink}"/><circle cx="485" cy="565" r="19" fill="${ink}"/>
+          <circle cx="565" cy="590" r="18" fill="${ink}"/><circle cx="650" cy="605" r="17" fill="${ink}"/>
+          <circle cx="745" cy="610" r="16" fill="${ink}"/><ellipse cx="1080" cy="405" rx="48" ry="56" fill="none" stroke="${ink}" stroke-width="22"/>
+        `,
+        pointed_ears: `
+          <path d="M 708 105 C 720 86 747 92 766 119 C 793 158 817 220 837 286 C 817 304 792 307 770 292 C 741 247 718 180 708 105Z
+                   M 884 54 C 902 43 922 58 938 88 C 957 127 968 183 968 235 C 950 254 930 263 911 252 C 900 190 892 119 884 54Z"
+            fill="${ink}" opacity=".92"/>
+        `,
+        pointed_feet: `
+          <path d="M 590 918 C 625 902 670 905 708 922 C 733 934 750 952 760 971
+                   C 716 989 648 987 610 970 C 592 958 584 938 590 918Z"
+            fill="${ink}" opacity=".94"/>
+          <path d="M 850 918 C 876 900 913 901 941 918 C 958 930 970 951 976 970
+                   C 945 985 900 985 870 971 C 850 958 842 938 850 918Z"
+            fill="${ink}" opacity=".94"/>
+          <path d="M 1000 918 C 1027 900 1060 904 1084 922 C 1102 937 1114 954 1120 970
+                   C 1093 984 1055 984 1028 970 C 1007 957 997 939 1000 918Z"
+            fill="${ink}" opacity=".94"/>
+        `,
+        pointed_nose: `<path d="M 1190 440 Q 1270 435 1285 485 Q 1260 535 1195 500Z" fill="${ink}"/>`,
+        pointed_back: `
+          <path d="M 365 452 C 470 385 585 366 690 382 C 770 393 835 420 886 449"
+            fill="none" stroke="${ink}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+        `,
+        harlequin: `
+          <path d="M 370 430 L 570 360 L 620 555 L 420 620Z" fill="#e58b36"/><path d="M 610 390 L 850 430 L 900 620 L 650 590Z" fill="${ink}"/>
+          <path d="M 420 625 L 650 600 L 680 790 L 400 820Z" fill="#eab34e"/>
+        `,
+        hotot: `<ellipse cx="1080" cy="405" rx="65" ry="76" fill="none" stroke="${ink}" stroke-width="24"/>`,
+        tan: `
+          <path d="M 360 450 C 500 360 750 370 900 500 C 960 610 930 760 850 840 C 650 870 430 790 330 660Z" fill="${ink}"/>
+          <path d="M 330 820 Q 620 940 960 825" fill="none" stroke="#d7a34c" stroke-width="42" stroke-linecap="round"/>
+          <path d="M 1010 330 Q 1080 290 1140 345" fill="none" stroke="#d7a34c" stroke-width="28"/>
+        `
+      };
+
+      const layerHtml = enumList
+        .map((ev) => PATTERNS.find((p) => p.enumVal === ev)?.draw)
+        .filter(Boolean)
+        .map((key) => overlays[key] || "")
+        .join("");
+
+      art.innerHTML = `
+        <defs>
+          <mask id="rwRabbitAlphaMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024" style="mask-type:alpha">
+            <image href="${rabbitBase}" x="0" y="0" width="1536" height="1024" preserveAspectRatio="none" />
+          </mask>
+          <clipPath id="rwRabbitImageClip"><rect x="0" y="0" width="1536" height="1024"/></clipPath>
+        </defs>
+        <rect x="-76" y="-76" width="152" height="152" fill="url(#rwPatSkyGrad)"/>
+        <g transform="translate(-72 -48) scale(0.09375)" clip-path="url(#rwRabbitImageClip)">
+          <image href="${rabbitBase}" x="0" y="0" width="1536" height="1024" preserveAspectRatio="none" />
+          <g mask="url(#rwRabbitAlphaMask)">${layerHtml}</g>
+        </g>
+      `;
+    }
+
+    function appendSegment(parent, rIn, rOut, start, end, opts) {
+      const span = end - start;
+      const parts = span >= 359.99 ? [[start, start + 180], [start + 180, end]] : [[start, end]];
+      parts.forEach(([s, e]) => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", donutHalf(rIn, rOut, s, e));
+        path.setAttribute("fill", opts.fill);
+        path.setAttribute("stroke", opts.stroke || "#ffffff");
+        path.setAttribute("stroke-width", opts.strokeWidth || "2.5");
+        path.setAttribute("class", `rw-pat-arc ${opts.className || ""}`);
+        path.addEventListener("click", opts.onClick);
+        parent.appendChild(path);
+      });
+    }
+
+    function renderRings() {
+      const middleEl = document.getElementById("rwPatMiddleRing");
+      const outerEl = document.getElementById("rwPatOuterRing");
+      middleEl.innerHTML = "";
+      outerEl.innerHTML = "";
+
+      const gStep = 360 / PATTERN_GROUPS.length;
+      PATTERN_GROUPS.forEach((g, i) => {
+        const start = i * gStep, end = start + gStep;
+        const hasSelectedInGroup = PATTERNS.some((p) => p.group === g.key && selectedEnums.has(p.enumVal));
+        const isCurrentGroup = g.key === activeGroup;
+        appendSegment(middleEl, 82, 136, start, end, {
+          fill: g.fill,
+          className: isCurrentGroup ? "is-group-active" : "",
+          onClick: () => {
+            activeGroup = g.key;
+            renderRings();
+            updateReadout();
+          }
+        });
+        const midAngle = start + gStep / 2;
+        const mid = polar(109, midAngle);
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", mid.x);
+        t.setAttribute("y", mid.y);
+        t.setAttribute("class", "rw-pat-label");
+        t.textContent = g.label;
+        middleEl.appendChild(t);
+
+        if (hasSelectedInGroup) {
+          const dotPos = polar(127, midAngle);
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", dotPos.x);
+          dot.setAttribute("cy", dotPos.y);
+          dot.setAttribute("r", "4");
+          dot.setAttribute("fill", "#2563eb");
+          dot.setAttribute("stroke", "#ffffff");
+          dot.setAttribute("stroke-width", "1.5");
+          dot.style.pointerEvents = "none";
+          middleEl.appendChild(dot);
+        }
+      });
+
+      const list = PATTERNS.filter((p) => p.group === activeGroup);
+      const pStep = 360 / list.length;
+      list.forEach((p, i) => {
+        const start = i * pStep, end = start + pStep;
+        const isSelected = selectedEnums.has(p.enumVal);
+        appendSegment(outerEl, 144, 228, start, end, {
+          fill: p.fill,
+          className: isSelected ? "is-selected" : "",
+          onClick: () => {
+            if (selectedEnums.has(p.enumVal)) {
+              selectedEnums.delete(p.enumVal);
+              lastFocusedEnum = [...selectedEnums][selectedEnums.size - 1] || "";
+            } else {
+              selectedEnums.add(p.enumVal);
+              lastFocusedEnum = p.enumVal;
+            }
+            renderRings();
+            updateReadout();
+          }
+        });
+        const midAngle = start + pStep / 2;
+        const mid = polar(186, midAngle);
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", mid.x);
+        t.setAttribute("y", mid.y);
+        t.setAttribute("class", `rw-pat-label ${p.dark ? "light" : ""}`);
+        t.textContent = p.name;
+        outerEl.appendChild(t);
+
+        if (isSelected) {
+          const badgePos = polar(213, midAngle);
+          const bg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          bg.setAttribute("cx", badgePos.x);
+          bg.setAttribute("cy", badgePos.y);
+          bg.setAttribute("r", "9");
+          bg.setAttribute("fill", "#0f172a");
+          bg.setAttribute("stroke", "#ffffff");
+          bg.setAttribute("stroke-width", "1.8");
+          bg.style.pointerEvents = "none";
+          outerEl.appendChild(bg);
+
+          const ck = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          ck.setAttribute("x", badgePos.x);
+          ck.setAttribute("y", badgePos.y + 0.5);
+          ck.setAttribute("text-anchor", "middle");
+          ck.setAttribute("dominant-baseline", "central");
+          ck.setAttribute("fill", "#ffffff");
+          ck.setAttribute("font-size", "10");
+          ck.setAttribute("font-weight", "700");
+          ck.style.pointerEvents = "none";
+          ck.textContent = "✓";
+          outerEl.appendChild(ck);
+        }
+      });
+
+      drawCoreRabbit([...selectedEnums]);
+    }
+
+    function updateReadout() {
+      const focusObj = selectedEnums.size
+        ? (PATTERNS.find((p) => p.enumVal === lastFocusedEnum) || PATTERNS.find((p) => selectedEnums.has(p.enumVal)))
+        : null;
+      const chips = [...selectedEnums]
+        .map((ev) => {
+          const item = PATTERNS.find((p) => p.enumVal === ev);
+          return `<span class="rw-pat-chip">${item ? item.name : ev} <code>${ev}</code><button type="button" class="rw-pat-chip-x" data-remove-pat="${ev}" aria-label="ลบ ${ev}">×</button></span>`;
+        })
+        .join("");
+      const readout = document.getElementById("rwPatReadout");
+      readout.innerHTML = `
+        <div class="rw-pat-readout-head">
+          <strong>${focusObj ? `✨ ${focusObj.name}` : "🐰 ไม่มีลวดลาย"}</strong>
+          <span class="rw-pat-count">เลือกแล้ว ${selectedEnums.size} ลาย</span>
+        </div>
+        <div>${focusObj ? focusObj.desc : "กระต่ายสีพื้น ไม่มีลวดลายเพิ่มเติม (แตะช่องวงนอกเพื่อเพิ่มลาย)"}</div>
+        <div class="rw-pat-chips">${chips || '<span class="text-muted small">ยังไม่ได้เลือกลาย (ไม่มีลวดลาย)</span>'}</div>
+      `;
+      readout.querySelectorAll("[data-remove-pat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-remove-pat");
+          selectedEnums.delete(target);
+          lastFocusedEnum = [...selectedEnums][selectedEnums.size - 1] || "";
+          renderRings();
+          updateReadout();
+        });
+      });
+    }
+
+    function openModal() {
+      selectedEnums = new Set(parseSavedEnums());
+      lastFocusedEnum = [...selectedEnums][0] || "";
+      activeGroup = PATTERNS.find((p) => p.enumVal === lastFocusedEnum)?.group || "BROKEN";
+      renderRings();
+      updateReadout();
+      modal.hidden = false;
+      btnConfirm.focus();
+    }
+    function closeModal() {
+      modal.hidden = true;
+      btnOpen.focus();
+    }
+
+    btnOpen.addEventListener("click", openModal);
+    btnClose.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    btnConfirm.addEventListener("click", () => {
+      const arr = [...selectedEnums];
+      const primaryGroup = arr.length ? (PATTERNS.find((p) => p.enumVal === arr[0])?.group || activeGroup) : "";
+      groupInput.value = primaryGroup;
+      enumsInput.value = JSON.stringify(arr);
+      const names = arr.map((ev) => PATTERNS.find((p) => p.enumVal === ev)?.name || ev);
+      selectedText.textContent = !names.length
+        ? "ไม่มีลวดลาย"
+        : (names.length > 1 ? `${names[0]} +${names.length - 1} (${arr.join(", ")})` : `${names[0]} (${arr[0]})`);
+      document.dispatchEvent(new CustomEvent("rabbit:pattern-selected", {
+        detail: { pattern_group: primaryGroup, pattern_enums: arr }
+      }));
+      closeModal();
+    });
+    btnReset.addEventListener("click", () => {
+      selectedEnums = new Set();
+      lastFocusedEnum = "";
+      renderRings();
+      updateReadout();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!modal.hidden && e.key === "Escape") closeModal();
+    });
+  })();
+  </script>
+
+  <!-- Firebase Auth + Firestore Registration Logic -->
+  <script type="module">
+    import {
+      auth,
+      db,
+      googleProvider,
+      FARM_ADMIN_EMAILS,
+      loadRabbitsMerged
+    } from "./firebase-config.js";
+    import {
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_BREEDS = {
+      HL: "Holland Lop (ฮอลแลนด์ ลอป)",
+      ND: "Netherland Dwarf (เนเธอร์แลนด์ ดวอร์ฟ)",
+      MR: "Mini Rex (มินิ เร็กซ์)",
+      ML: "Mini Lop (มินิ ลอป)",
+      LH: "Lionhead (ไลออนเฮด)",
+      DH: "Dwarf Hotot (ดวอร์ฟ โฮโท)",
+      DT: "Dutch (ดัตช์)",
+      AF: "American Fuzzy Lop (อเมริกัน ฟัซซี่ ลอป)",
+      JW: "Jersey Wooly (เจอร์ซีย์ วูลลี)",
+      FG: "Flemish Giant (เฟลมมิช ไจแอนท์)",
+      FL: "French Lop (เฟรนช์ ลอป)",
+      CA: "Californian (แคลิฟอร์เนียน)",
+      NZ: "New Zealand (นิวซีแลนด์)",
+      TI: "Thai (ไทย)",
+      GC: "Giant Chinchilla",
+      RX: "Rex (เร็กซ์)",
+      ST: "Satin",
+      MU: "MU mix unknow"
+    };
+
+    const THAI_TO_ENG_MAP = {
+      'ๅ': '1', '/': '2', '-': '3', 'ภ': '4', 'ถ': '5', 'ุ': '6', 'ึ': '7', 'ค': '8', 'ต': '9', 'จ': '0', 'ข': '-', 'ช': '=',
+      '+': '!', '๑': '@', '๒': '#', '๓': '$', '๔': '%', 'ู': '^', '฿': '&', '๕': '*', '๖': '(', '๗': ')', '๘': '_', '๙': '+',
+      'ๆ': 'q', 'ไ': 'w', 'ำ': 'e', 'พ': 'r', 'ะ': 't', 'ั': 'y', 'ี': 'u', 'ร': 'i', 'น': 'o', 'ย': 'p', 'บ': '[', 'ล': ']', 'ฃ': '\\',
+      'ฟ': 'a', 'ห': 's', 'ก': 'd', 'ด': 'f', 'เ': 'g', '้': 'h', '่': 'j', 'า': 'k', 'ส': 'l', 'ว': ';', 'ง': "'",
+      'ผ': 'z', 'ป': 'x', 'แ': 'c', 'อ': 'v', 'ิ': 'b', 'ื': 'n', 'ท': 'm', 'ม': ',', 'ใ': '.', 'ฝ': '/'
+    };
+
+    function thaiToEng(val) {
+      const str = String(val || "");
+      if (!/[\u0E00-\u0E7F]/.test(str)) return str;
+      return Array.from(str, (ch) => THAI_TO_ENG_MAP[ch] ?? ch).join("");
+    }
+
+    function cleanMicrochip(val) {
+      const converted = thaiToEng(val).trim();
+      const digits = converted.replace(/\D+/g, "");
+      if (digits.length >= 15) return digits.slice(0, 15);
+      return converted;
+    }
+
+    function escapeHtml(val = "") {
+      return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseCsvList(val) {
+      return String(val || "")
+        .split(/[,\n]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    const els = {
+      authBar: document.getElementById("authBar"),
+      authWarning: document.getElementById("authWarning"),
+      statusAlert: document.getElementById("statusAlert"),
+      bottomStatusAlert: document.getElementById("bottomStatusAlert"),
+      uploadDropzone: document.getElementById("uploadDropzone"),
+      photoFileInput: document.getElementById("photoFileInput"),
+      uploadEmptyState: document.getElementById("uploadEmptyState"),
+      uploadPreviewWrap: document.getElementById("uploadPreviewWrap"),
+      uploadThumb: document.getElementById("uploadThumb"),
+      uploadMeta: document.getElementById("uploadMeta"),
+      btnChangePhoto: document.getElementById("btnChangePhoto"),
+      btnClearPhoto: document.getElementById("btnClearPhoto"),
+      existingSelect: document.getElementById("existingSelect"),
+      btnNewRabbit: document.getElementById("btnNewRabbit"),
+      dbCountBadge: document.getElementById("dbCountBadge"),
+      form: document.getElementById("registerForm"),
+      farmId: document.getElementById("farmIdInput"),
+      rabbitId: document.getElementById("rabbitIdInput"),
+      fullId: document.getElementById("fullIdPreview"),
+      name: document.getElementById("nameInput"),
+      breed: document.getElementById("breedSelect"),
+      gender: document.getElementById("genderSelect"),
+      birthDate: document.getElementById("birthDateInput"),
+      visibility: document.getElementById("visibilitySelect"),
+      microchip: document.getElementById("microchipInput"),
+      btnCleanChip: document.getElementById("btnCleanChip"),
+      motto: document.getElementById("mottoInput"),
+      colorGroup: document.getElementById("colorGroupInput"),
+      colorEnum: document.getElementById("colorEnumInput"),
+      selectedColorText: document.getElementById("selectedColorText"),
+      selectedColorSwatch: document.getElementById("selectedColorSwatch"),
+      btnClearColor: document.getElementById("btnClearColor"),
+      patternGroup: document.getElementById("patternGroupInput"),
+      patternEnums: document.getElementById("patternEnumsInput"),
+      selectedPatternText: document.getElementById("selectedPatternText"),
+      btnClearPattern: document.getElementById("btnClearPattern"),
+      priceStatus: document.getElementById("priceStatusSelect"),
+      priceAmount: document.getElementById("priceAmountInput"),
+      cardImage: document.getElementById("cardImageInput"),
+      traits: document.getElementById("traitsInput"),
+      temperament: document.getElementById("temperamentInput"),
+      dietStaple: document.getElementById("dietStapleInput"),
+      dietTreats: document.getElementById("dietTreatsInput"),
+      dietNotes: document.getElementById("dietNotesInput"),
+      btnSave: document.getElementById("btnSaveFirestore"),
+      btnCopyJson: document.getElementById("btnCopyJson"),
+      btnDelete: document.getElementById("btnDeleteDoc"),
+      btnGenIdCard: document.getElementById("btnGenIdCard"),
+      idCardGenModal: document.getElementById("idCardGenModal"),
+      idCardGenImg: document.getElementById("idCardGenImg"),
+      idCardGenMeta: document.getElementById("idCardGenMeta"),
+      btnUseGeneratedCard: document.getElementById("btnUseGeneratedCard"),
+      btnDownloadIdCard: document.getElementById("btnDownloadIdCard"),
+      btnRestoreRawPhoto: document.getElementById("btnRestoreRawPhoto"),
+      previewCard: document.getElementById("livePreviewCard"),
+      jsonPreview: document.getElementById("jsonPreview")
+    };
+
+    let currentUser = null;
+    let isAdmin = false;
+    let breedMap = { ...DEFAULT_BREEDS };
+    let allRabbits = [];
+    let uploadedImageDataUrl = "";
+    let rawPhotoDataUrl = "";
+    let rawPhotoMetaText = "";
+    let lastGeneratedCard = null;
+    let idCardModalInst = null;
+
+    function showStatus(type, html) {
+      els.statusAlert.className = `alert alert-${type} small rounded-4 border-0 shadow-sm mb-3`;
+      els.statusAlert.innerHTML = html;
+      els.statusAlert.classList.remove("d-none");
+
+      els.bottomStatusAlert.className = `alert alert-${type} small rounded-4 border-0 mt-3 mb-0`;
+      els.bottomStatusAlert.innerHTML = html;
+      els.bottomStatusAlert.classList.remove("d-none");
+    }
+
+    function hideStatus() {
+      els.statusAlert.classList.add("d-none");
+      els.bottomStatusAlert.classList.add("d-none");
+    }
+
+    function setUploadedImage(dataUrl, metaText = "") {
+      uploadedImageDataUrl = dataUrl || "";
+      if (uploadedImageDataUrl) {
+        els.uploadThumb.src = uploadedImageDataUrl;
+        const kb = Math.round((uploadedImageDataUrl.length * 3) / 4 / 1024);
+        els.uploadMeta.textContent = metaText || `รูปที่อัปโหลดพร้อมบันทึก (~${kb} KB)`;
+        els.uploadEmptyState.classList.add("d-none");
+        els.uploadPreviewWrap.classList.remove("d-none");
+      } else {
+        els.uploadThumb.removeAttribute("src");
+        els.uploadMeta.textContent = "";
+        els.uploadEmptyState.classList.remove("d-none");
+        els.uploadPreviewWrap.classList.add("d-none");
+        els.photoFileInput.value = "";
+      }
+      updatePreview();
+    }
+
+    async function compressImageFile(file) {
+      const bitmapUrl = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปนี้ได้"));
+          el.src = bitmapUrl;
+        });
+
+        let maxDim = 900;
+        let quality = 0.8;
+        let dataUrl = "";
+        let outW = img.width;
+        let outH = img.height;
+
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          outW = Math.max(1, Math.round(img.width * scale));
+          outH = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, outW, outH);
+          ctx.drawImage(img, 0, 0, outW, outH);
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+          if (dataUrl.length <= 360000) break;
+          maxDim = Math.round(maxDim * 0.8);
+          quality = Math.max(0.45, quality - 0.1);
+        }
+
+        if (dataUrl.length > 480000) {
+          throw new Error("ไฟล์รูปใหญ่เกินไป กรุณาเลือกรูปที่เล็กลง");
+        }
+        const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+        return { dataUrl, metaText: `บีบอัดแล้ว ${outW}x${outH} px · ~${kb} KB (พร้อมบันทึกขึ้น Firestore)` };
+      } finally {
+        URL.revokeObjectURL(bitmapUrl);
+      }
+    }
+
+    async function handleSelectedPhotoFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showStatus("warning", "กรุณาเลือกไฟล์รูปภาพ (JPG, PNG, WebP)");
+        return;
+      }
+      try {
+        const { dataUrl, metaText } = await compressImageFile(file);
+        rawPhotoDataUrl = dataUrl;
+        rawPhotoMetaText = metaText;
+        setUploadedImage(dataUrl, metaText);
+        hideStatus();
+      } catch (err) {
+        showStatus("danger", `อัปโหลดรูปไม่สำเร็จ: ${escapeHtml(err.message)}`);
+      }
+    }
+
+    /* ======================================================================
+       Rabbitland ID Card Generator (1280x800 Canvas + Real QR Code, Spark-free)
+       ====================================================================== */
+    const THAI_MONTHS_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+
+    function formatThaiBirthDate(isoStr) {
+      if (!isoStr) return "-";
+      const parts = String(isoStr).split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return String(isoStr);
+      const [y, m, d] = parts;
+      if (m < 1 || m > 12) return String(isoStr);
+      return `${d} ${THAI_MONTHS_SHORT[m - 1]} ${y + 543}`;
+    }
+
+    function loadHtmlImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        if (!String(src).startsWith("data:")) img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("ไม่สามารถโหลดรูปภาพเพื่อสร้างการ์ดได้"));
+        img.src = src;
+      });
+    }
+
+    function makeQrCanvasForCard(url, size = 160) {
+      return new Promise((resolve) => {
+        if (typeof window.QRCode !== "function") {
+          resolve(null);
+          return;
+        }
+        const host = document.createElement("div");
+        host.style.cssText = "position:fixed;left:-9999px;top:-9999px;visibility:hidden;";
+        document.body.appendChild(host);
+        try {
+          new window.QRCode(host, {
+            text: url,
+            width: size,
+            height: size,
+            colorDark: "#1e293b",
+            colorLight: "#ffffff",
+            correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : undefined
+          });
+          setTimeout(() => {
+            const c = host.querySelector("canvas");
+            const img = host.querySelector("img");
+            const out = document.createElement("canvas");
+            out.width = size;
+            out.height = size;
+            const ctx = out.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, size, size);
+            if (c) {
+              ctx.drawImage(c, 0, 0, size, size);
+            } else if (img && img.complete) {
+              ctx.drawImage(img, 0, 0, size, size);
+            }
+            host.remove();
+            resolve(out);
+          }, 40);
+        } catch (_) {
+          host.remove();
+          resolve(null);
+        }
+      });
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawCoverImage(ctx, img, x, y, w, h, posY = 0.42) {
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgRatio > boxRatio) {
+        sw = img.height * boxRatio;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / boxRatio;
+        sy = (img.height - sh) * posY;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth, maxLines = 2) {
+      const raw = String(text || "").trim();
+      if (!raw) return [];
+      const tokens = raw.includes(" ") ? raw.split(/(\s+)/) : Array.from(raw);
+      const lines = [];
+      let cur = "";
+      for (const tok of tokens) {
+        const next = cur + tok;
+        if (ctx.measureText(next).width <= maxWidth) {
+          cur = next;
+        } else {
+          if (cur.trim()) lines.push(cur.trim());
+          // If a single long Thai token exceeds maxWidth, split char-by-char
+          if (ctx.measureText(tok).width > maxWidth) {
+            let chunk = "";
+            for (const ch of Array.from(tok)) {
+              if (ctx.measureText(chunk + ch).width <= maxWidth) {
+                chunk += ch;
+              } else {
+                if (chunk) lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            cur = chunk;
+          } else {
+            cur = tok.trimStart();
+          }
+        }
+        if (lines.length >= maxLines) break;
+      }
+      if (cur.trim() && lines.length < maxLines) lines.push(cur.trim());
+      if (lines.length === maxLines && lines.join("").length < raw.replace(/\s+/g, "").length) {
+        let last = lines[maxLines - 1];
+        while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) {
+          last = last.slice(0, -1);
+        }
+        lines[maxLines - 1] = last + "…";
+      }
+      return lines;
+    }
+
+    async function renderRabbitIdCardCanvas(photoSrc, payload) {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+
+      const W = 1280;
+      const H = 800;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      const fontFamily = '"Noto Sans Thai", "Leelawadee UI", "Segoe UI", Tahoma, sans-serif';
+
+      const img = await loadHtmlImage(photoSrc);
+      const encodedId = encodeURIComponent(payload.id || "").replace(/%3A/gi, ":");
+      const qrUrl = `https://www.rabbitworld.click/rabbit.html?id=${encodedId}`;
+      const qrCanvas = await makeQrCanvasForCard(qrUrl, 168);
+
+      // 1. Lush soft-focus garden background + warm botanical glow
+      ctx.save();
+      ctx.fillStyle = "#1f3224";
+      ctx.fillRect(0, 0, W, H);
+      try { ctx.filter = "blur(20px) brightness(0.82) saturate(1.16)"; } catch (_) {}
+      drawCoverImage(ctx, img, -28, -28, W + 56, H + 56, 0.5);
+      ctx.restore();
+
+      const wash = ctx.createLinearGradient(0, 0, W, H);
+      wash.addColorStop(0, "rgba(247, 252, 244, 0.18)");
+      wash.addColorStop(0.5, "rgba(255, 250, 238, 0.10)");
+      wash.addColorStop(1, "rgba(18, 36, 24, 0.42)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle decorative inner frame border
+      drawRoundedRectPath(ctx, 10, 10, W - 20, H - 20, 24);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(255, 253, 245, 0.35)";
+      ctx.stroke();
+
+      // 2. Top-left Farm Brand Pill
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      drawRoundedRectPath(ctx, 26, 18, 386, 46, 23);
+      ctx.fillStyle = "rgba(255, 253, 247, 0.96)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#f4ead5";
+      ctx.stroke();
+      ctx.restore();
+
+      const dotGrad = ctx.createLinearGradient(36, 27, 64, 55);
+      dotGrad.addColorStop(0, "#15803d");
+      dotGrad.addColorStop(1, "#4ade80");
+      ctx.beginPath();
+      ctx.arc(50, 41, 14.5, 0, Math.PI * 2);
+      ctx.fillStyle = dotGrad;
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `700 14px ${fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🐾", 50, 42);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#163326";
+      ctx.font = `700 15px ${fontFamily}`;
+      ctx.fillText("SARN-FUN RABBIT LAND", 74, 35);
+      ctx.fillStyle = "#52796f";
+      ctx.font = `600 11px ${fontFamily}`;
+      ctx.fillText("OFFICIAL RABBIT ID CARD · RABBITWORLD.CLICK", 74, 50);
+
+      // 3. Top-right Rabbit ID Pill
+      const ridText = payload.rabbit_id || "rb-001";
+      ctx.font = `700 18px ${fontFamily}`;
+      const ridW = Math.max(108, ctx.measureText(ridText).width + 42);
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.25)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 5;
+      drawRoundedRectPath(ctx, W - 26 - ridW, 18, ridW, 46, 23);
+      const idGrad = ctx.createLinearGradient(W - 26 - ridW, 18, W - 26, 64);
+      idGrad.addColorStop(0, "#1e3a2f");
+      idGrad.addColorStop(1, "#2f5d49");
+      ctx.fillStyle = idGrad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255, 250, 235, 0.85)";
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = "#fefce8";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(ridText, W - 26 - ridW / 2, 41.5);
+
+      // 4. Left Column: Unobstructed Bunny Portrait Frame (574 x 508)
+      const px = 26, py = 78, pw = 574, ph = 508;
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.34)";
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 12;
+      drawRoundedRectPath(ctx, px, py, pw, ph, 28);
+      ctx.fillStyle = "#1f2d1f";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      drawRoundedRectPath(ctx, px, py, pw, ph, 28);
+      ctx.clip();
+      drawCoverImage(ctx, img, px, py, pw, ph, 0.42);
+      // Soft bottom vignette for readable breed badge
+      const pVig = ctx.createLinearGradient(px, py + ph - 90, px, py + ph);
+      pVig.addColorStop(0, "rgba(15, 23, 15, 0)");
+      pVig.addColorStop(1, "rgba(15, 23, 15, 0.38)");
+      ctx.fillStyle = pVig;
+      ctx.fillRect(px, py + ph - 90, pw, 90);
+      ctx.restore();
+
+      drawRoundedRectPath(ctx, px, py, pw, ph, 28);
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = "rgba(255, 253, 247, 0.96)";
+      ctx.stroke();
+
+      // Bottom-left breed pill over photo corner
+      const breedFull = breedMap[payload.breed_enum] || payload.breed_enum || "-";
+      const breedEn = breedFull.split("(")[0].trim();
+      const breedTagText = `🐰 ${payload.breed_enum || "MU"} · ${breedEn}`;
+      ctx.font = `700 15px ${fontFamily}`;
+      const btW = Math.min(pw - 36, ctx.measureText(breedTagText).width + 32);
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.2)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
+      drawRoundedRectPath(ctx, px + 16, py + ph - 48, btW, 34, 17);
+      ctx.fillStyle = "rgba(255, 253, 247, 0.94)";
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#163326";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(breedTagText, px + 32, py + ph - 30.5);
+
+      // 5. Right Column: Large-Typography Premium Cream ID Card (632 x 508 — Full width without QR!)
+      const ix = 622, iy = 78, iw = 632, ih = 508;
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.30)";
+      ctx.shadowBlur = 30;
+      ctx.shadowOffsetY = 12;
+      drawRoundedRectPath(ctx, ix, iy, iw, ih, 28);
+      const panelGrad = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+      panelGrad.addColorStop(0, "#fffefb");
+      panelGrad.addColorStop(1, "#fbf6ec");
+      ctx.fillStyle = panelGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Warm pastel header strip clipped inside right panel
+      ctx.save();
+      drawRoundedRectPath(ctx, ix, iy, iw, ih, 28);
+      ctx.clip();
+      const headGrad = ctx.createLinearGradient(ix, iy, ix + iw, iy + 114);
+      headGrad.addColorStop(0, "#fff7e8");
+      headGrad.addColorStop(1, "#f3f8f2");
+      ctx.fillStyle = headGrad;
+      ctx.fillRect(ix, iy, iw, 114);
+      // Decorative soft sparkle circles in top-right header
+      ctx.fillStyle = "rgba(251, 191, 36, 0.14)";
+      ctx.beginPath();
+      ctx.arc(ix + iw - 36, iy + 20, 48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(52, 211, 153, 0.12)";
+      ctx.beginPath();
+      ctx.arc(ix + iw - 108, iy + 88, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Outer border of right panel
+      drawRoundedRectPath(ctx, ix, iy, iw, ih, 28);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+
+      // Header: Name + Price Pill + Motto
+      const pStatus = String(payload.price?.status || "NOT_FOR_SALE").toUpperCase();
+      const pAmt = payload.price?.amount;
+      let priceLabel = "ไม่ได้เปิดขาย";
+      let priceBg = "#f1f5f9", priceFg = "#475569", priceBd = "#cbd5e1";
+      if (pStatus === "FOR_SALE") {
+        priceLabel = pAmt != null ? `เปิดขาย · ${Number(pAmt).toLocaleString("th-TH")} บาท` : "เปิดขาย";
+        priceBg = "#dcfce7"; priceFg = "#15803d"; priceBd = "#86efac";
+      } else if (pStatus === "RESERVED") {
+        priceLabel = "จองแล้ว";
+        priceBg = "#fef9c3"; priceFg = "#a16207"; priceBd = "#fde047";
+      } else if (pStatus === "CONTACT") {
+        priceLabel = "สอบถามราคา";
+        priceBg = "#e0f2fe"; priceFg = "#0369a1"; priceBd = "#7dd3fc";
+      }
+
+      ctx.font = `700 16px ${fontFamily}`;
+      const pillW = ctx.measureText(priceLabel).width + 32;
+      const pillX = ix + iw - 26 - pillW;
+      const pillY = iy + 24;
+      drawRoundedRectPath(ctx, pillX, pillY, pillW, 34, 17);
+      ctx.fillStyle = priceBg;
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = priceBd;
+      ctx.stroke();
+      ctx.fillStyle = priceFg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(priceLabel, pillX + pillW / 2, pillY + 17.5);
+
+      const rabbitName = payload.name || payload.rabbit_id || "Rabbit";
+      const maxNameW = pillX - (ix + 28) - 14;
+      let nameFontSize = 46;
+      ctx.font = `700 ${nameFontSize}px ${fontFamily}`;
+      while (nameFontSize > 26 && ctx.measureText(rabbitName).width > maxNameW) {
+        nameFontSize -= 2;
+        ctx.font = `700 ${nameFontSize}px ${fontFamily}`;
+      }
+      ctx.fillStyle = "#261e16";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(rabbitName, ix + 28, iy + 14);
+
+      if (payload.motto) {
+        ctx.fillStyle = "#5c5143";
+        ctx.font = `600 19px ${fontFamily}`;
+        const mottoLines = wrapCanvasLines(ctx, `“${payload.motto}”`, iw - 56, 1);
+        if (mottoLines[0]) ctx.fillText(mottoLines[0], ix + 28, iy + 72);
+      }
+
+      // Warm dashed divider under header
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = "#dfd3bd";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ix + 26, iy + 114);
+      ctx.lineTo(ix + iw - 26, iy + 114);
+      ctx.stroke();
+      ctx.restore();
+
+      // Big, Bold Details Rows across the FULL width of Right Panel
+      const labelX = ix + 30;
+      const valX = ix + 150;
+      const valMaxW = ix + iw - 28 - valX;
+      let rowY = iy + 132;
+
+      const drawBigRow = (icon, label, value, subLine = "") => {
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#64748b";
+        ctx.font = `600 18.5px ${fontFamily}`;
+        ctx.fillText(`${icon} ${label}`, labelX, rowY + 1);
+
+        ctx.fillStyle = "#1e293b";
+        ctx.font = `700 21px ${fontFamily}`;
+        const lines = wrapCanvasLines(ctx, value, valMaxW, 1);
+        ctx.fillText(lines[0] || "-", valX, rowY);
+        rowY += 28;
+        if (subLine) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = `500 16px ${fontFamily}`;
+          const subLines = wrapCanvasLines(ctx, subLine, valMaxW, 1);
+          ctx.fillText(subLines[0] || "", valX, rowY);
+          rowY += 22;
+        }
+        rowY += 18;
+      };
+
+      drawBigRow("🏷️", "รหัส", payload.id || "-");
+      const breedSub = breedFull.includes("(") ? `(${breedFull.split("(").slice(1).join("(")}` : "";
+      const genderSuffix = payload.gender && payload.gender !== "-" ? ` · เพศ ${payload.gender}` : "";
+      drawBigRow("🐰", "สายพันธุ์", `${payload.breed_enum || "MU"} · ${breedEn}${genderSuffix}`, breedSub);
+
+      const birthMain = formatThaiBirthDate(payload.birth_date);
+      const birthDisplay = payload.birth_date ? `${birthMain}  (${payload.birth_date})` : "-";
+      drawBigRow("🎂", "วันเกิด", birthDisplay);
+
+      // Color row with large swatch dot
+      const colorInfo = getColorInfo(payload.color_enum);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#64748b";
+      ctx.font = `600 18.5px ${fontFamily}`;
+      ctx.fillText("🎨 สีขน", labelX, rowY + 2);
+
+      ctx.beginPath();
+      ctx.arc(valX + 11, rowY + 13, 10, 0, Math.PI * 2);
+      ctx.fillStyle = colorInfo.hex;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.25)";
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = `700 21px ${fontFamily}`;
+      const colorLines = wrapCanvasLines(ctx, colorInfo.label, valMaxW - 30, 1);
+      ctx.fillText(colorLines[0] || "-", valX + 28, rowY);
+      rowY += 48;
+
+      // Pattern pills row (larger pills!)
+      ctx.fillStyle = "#64748b";
+      ctx.font = `600 18.5px ${fontFamily}`;
+      ctx.fillText("✨ ลวดลาย", labelX, rowY + 4);
+      const pats = Array.isArray(payload.pattern_enums) ? payload.pattern_enums.map(getPatternDisplay) : [];
+      if (!pats.length) {
+        ctx.fillStyle = "#1e293b";
+        ctx.font = `700 20px ${fontFamily}`;
+        ctx.fillText("ไม่มีลวดลาย", valX, rowY + 3);
+        rowY += 48;
+      } else {
+        let pxCur = valX;
+        let pyCur = rowY;
+        ctx.font = `700 16px ${fontFamily}`;
+        pats.slice(0, 5).forEach((patName) => {
+          const tw = ctx.measureText(patName).width + 24;
+          if (pxCur + tw > ix + iw - 24 && pxCur > valX) {
+            pxCur = valX;
+            pyCur += 36;
+          }
+          drawRoundedRectPath(ctx, pxCur, pyCur, tw, 31, 15.5);
+          ctx.fillStyle = "#fef3c7";
+          ctx.fill();
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = "#f59e0b";
+          ctx.stroke();
+          ctx.fillStyle = "#92400e";
+          ctx.textBaseline = "middle";
+          ctx.fillText(patName, pxCur + 12, pyCur + 16);
+          pxCur += tw + 8;
+        });
+        rowY = pyCur + 44;
+      }
+
+      // Microchip pill row (big clear monospace!)
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#64748b";
+      ctx.font = `600 18.5px ${fontFamily}`;
+      ctx.fillText("📡 ไมโครชิป", labelX, rowY + 5);
+      const chipText = payload.microchip || "ยังไม่ระบุ";
+      ctx.font = `700 20px Consolas, "Courier New", monospace`;
+      const cw = Math.min(valMaxW, ctx.measureText(chipText).width + 30);
+      drawRoundedRectPath(ctx, valX, rowY, cw, 36, 18);
+      ctx.fillStyle = payload.microchip ? "#eff6ff" : "#f1f5f9";
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = payload.microchip ? "#93c5fd" : "#cbd5e1";
+      ctx.stroke();
+      ctx.fillStyle = payload.microchip ? "#1d4ed8" : "#64748b";
+      ctx.textBaseline = "middle";
+      ctx.fillText(chipText, valX + 15, rowY + 18.5);
+
+      // Right Info Card Footer
+      ctx.strokeStyle = "#e8dfd0";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(ix + 26, iy + ih - 42);
+      ctx.lineTo(ix + iw - 26, iy + ih - 42);
+      ctx.stroke();
+      ctx.fillStyle = "#64748b";
+      ctx.font = `600 13.5px ${fontFamily}`;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillText("🐾 ฟาร์ม: sarn-fun rabbit land", ix + 28, iy + ih - 21);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#15803d";
+      ctx.fillText("www.rabbitworld.click", ix + iw - 28, iy + ih - 21);
+
+      // 6. Bottom 4-Column Row: [Bottom-Left QR Card] + [Traits] + [Temperament] + [Diet & Care]
+      const by = 604, bh = 174, gap = 16;
+      const qBoxW = 174;
+      const bw1 = 304, bw2 = 304, bw3 = W - 52 - qBoxW - bw1 - bw2 - gap * 3;
+      const qBoxX = 26;
+      const bx1 = qBoxX + qBoxW + gap;
+      const bx2 = bx1 + bw1 + gap;
+      const bx3 = bx2 + bw2 + gap;
+
+      // 6a. Bottom-Left Real Scannable QR Code Card
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.28)";
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 8;
+      drawRoundedRectPath(ctx, qBoxX, by, qBoxW, bh, 22);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#f4ead5";
+      ctx.stroke();
+      ctx.restore();
+
+      if (qrCanvas) {
+        ctx.drawImage(qrCanvas, qBoxX + 19, by + 11, 136, 136);
+      }
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#0d6efd";
+      ctx.font = `700 12.5px ${fontFamily}`;
+      ctx.fillText("สแกนดูโปรไฟล์จริง", qBoxX + qBoxW / 2, by + bh - 14);
+
+      // Helper for 3 decorated pastel mini-cards
+      const drawMiniBox = (x, y, w, h, topTint, accentColor, badgeBg, badgeFg, icon, title) => {
+        ctx.save();
+        ctx.shadowColor = "rgba(15, 23, 42, 0.24)";
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 8;
+        drawRoundedRectPath(ctx, x, y, w, h, 22);
+        const cardGrad = ctx.createLinearGradient(x, y, x, y + h);
+        cardGrad.addColorStop(0, topTint);
+        cardGrad.addColorStop(0.32, "rgba(255, 253, 249, 0.96)");
+        cardGrad.addColorStop(1, "rgba(255, 252, 245, 0.96)");
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // Top colorful accent bar clipped inside rounded card
+        ctx.save();
+        drawRoundedRectPath(ctx, x, y, w, h, 22);
+        ctx.clip();
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(x, y, w, 6);
+        ctx.restore();
+
+        drawRoundedRectPath(ctx, x, y, w, h, 22);
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.96)";
+        ctx.stroke();
+
+        drawRoundedRectPath(ctx, x + 16, y + 18, 28, 28, 9);
+        ctx.fillStyle = badgeBg;
+        ctx.fill();
+        ctx.fillStyle = badgeFg;
+        ctx.font = `700 15px ${fontFamily}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(icon, x + 30, y + 32.5);
+
+        ctx.fillStyle = "#163326";
+        ctx.font = `700 18px ${fontFamily}`;
+        ctx.textAlign = "left";
+        ctx.fillText(title, x + 52, y + 32.5);
+      };
+
+      // 6b. Mini Card 1: Traits
+      drawMiniBox(bx1, by, bw1, bh, "#fffbeb", "#f59e0b", "#fef3c7", "#b45309", "★", "จุดเด่น");
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.font = `600 16px ${fontFamily}`;
+      const traitList = payload.special_traits?.length ? payload.special_traits : ["ยังไม่ระบุ"];
+      traitList.slice(0, 4).forEach((item, i) => {
+        ctx.fillStyle = "#d97706";
+        ctx.fillText("•", bx1 + 18, by + 56 + i * 28);
+        ctx.fillStyle = "#1e293b";
+        const ln = wrapCanvasLines(ctx, item, bw1 - 44, 1)[0] || item;
+        ctx.fillText(ln, bx1 + 32, by + 56 + i * 28);
+      });
+
+      // 6c. Mini Card 2: Temperament
+      drawMiniBox(bx2, by, bw2, bh, "#fff1f2", "#f43f5e", "#ffe4e6", "#be123c", "♥", "นิสัย");
+      const tempList = payload.temperament?.length ? payload.temperament : ["ยังไม่ระบุ"];
+      tempList.slice(0, 4).forEach((item, i) => {
+        ctx.fillStyle = "#e11d48";
+        ctx.fillText("•", bx2 + 18, by + 56 + i * 28);
+        ctx.fillStyle = "#1e293b";
+        const ln = wrapCanvasLines(ctx, item, bw2 - 44, 1)[0] || item;
+        ctx.fillText(ln, bx2 + 32, by + 56 + i * 28);
+      });
+
+      // 6d. Mini Card 3: Diet & Care
+      drawMiniBox(bx3, by, bw3, bh, "#f0fdf4", "#10b981", "#dcfce7", "#15803d", "🌿", "อาหารและการดูแล");
+      const dietRows = [
+        ["หลัก:", payload.diet?.staple || "-"],
+        ["โปรด:", (payload.diet?.treats || []).join(", ") || "-"],
+        ["ดูแล:", payload.diet?.notes || "-"]
+      ];
+      dietRows.forEach(([k, v], i) => {
+        const dy = by + 56 + i * 35;
+        ctx.fillStyle = "#15803d";
+        ctx.font = `700 16px ${fontFamily}`;
+        ctx.fillText(k, bx3 + 18, dy);
+        const kw = ctx.measureText(k).width + 8;
+        ctx.fillStyle = "#1e293b";
+        ctx.font = `600 16px ${fontFamily}`;
+        const ln = wrapCanvasLines(ctx, v, bw3 - 34 - kw, 1)[0] || v;
+        ctx.fillText(ln, bx3 + 18 + kw, dy);
+      });
+
+      return canvas;
+    }
+
+    function compressCardCanvasForFirestore(sourceCanvas) {
+      let scale = 1.0;
+      let quality = 0.86;
+      let jpegUrl = "";
+      let outW = sourceCanvas.width;
+      let outH = sourceCanvas.height;
+
+      for (let attempt = 0; attempt < 6; attempt++) {
+        outW = Math.round(sourceCanvas.width * scale);
+        outH = Math.round(sourceCanvas.height * scale);
+        const tmp = document.createElement("canvas");
+        tmp.width = outW;
+        tmp.height = outH;
+        const ctx = tmp.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.drawImage(sourceCanvas, 0, 0, outW, outH);
+        jpegUrl = tmp.toDataURL("image/jpeg", quality);
+        if (jpegUrl.length <= 420000) break;
+        if (quality > 0.68) {
+          quality -= 0.08;
+        } else {
+          scale *= 0.86;
+        }
+      }
+      const kb = Math.round((jpegUrl.length * 3) / 4 / 1024);
+      return {
+        jpegUrl,
+        outW,
+        outH,
+        kb,
+        metaText: `สร้าง Rabbit ID Card แล้ว ${outW}x${outH} px · ~${kb} KB (พร้อมบันทึกขึ้น Firestore)`
+      };
+    }
+
+    async function handleGenerateIdCard() {
+      const payload = buildPayloadObject();
+      const photoSrc = rawPhotoDataUrl || uploadedImageDataUrl || payload.card_image;
+      if (!photoSrc) {
+        showStatus("warning", "กรุณาอัปโหลดรูปกระต่ายก่อนกด AI gen ID card");
+        return;
+      }
+
+      const btn = els.btnGenIdCard;
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1"></i> กำลังสร้างการ์ด...`;
+
+      try {
+        const cardCanvas = await renderRabbitIdCardCanvas(photoSrc, payload);
+        const hdPngUrl = cardCanvas.toDataURL("image/png");
+        const compressed = compressCardCanvasForFirestore(cardCanvas);
+        lastGeneratedCard = {
+          rabbitId: payload.rabbit_id || "rabbit",
+          hdPngUrl,
+          ...compressed
+        };
+
+        els.idCardGenImg.src = hdPngUrl;
+        els.idCardGenMeta.textContent = `ขนาดสำหรับบันทึก Firestore: ${compressed.outW}×${compressed.outH} px (~${compressed.kb} KB) · พร้อม QR Code จริง`;
+        els.btnRestoreRawPhoto.classList.toggle("d-none", !rawPhotoDataUrl);
+
+        if (window.bootstrap && window.bootstrap.Modal && els.idCardGenModal) {
+          idCardModalInst = window.bootstrap.Modal.getOrCreateInstance(els.idCardGenModal);
+          idCardModalInst.show();
+        }
+      } catch (err) {
+        console.error(err);
+        showStatus("danger", `สร้าง ID Card ไม่สำเร็จ: ${escapeHtml(err.message || err)}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    function populateBreeds() {
+      const prev = els.breed.value || "MU";
+      els.breed.innerHTML = Object.entries(breedMap)
+        .map(([code, label]) => `<option value="${escapeHtml(code)}">${escapeHtml(code)} — ${escapeHtml(label)}</option>`)
+        .join("");
+      els.breed.value = breedMap[prev] ? prev : "MU";
+    }
+
+    function suggestNextRabbitId() {
+      let maxNum = 0;
+      for (const r of allRabbits) {
+        const m = String(r.rabbit_id || r.id || "").match(/rb-(\d+)/i);
+        if (m) maxNum = Math.max(maxNum, Number(m[1]));
+      }
+      const next = String(maxNum + 1).padStart(3, "0");
+      return `rb-${next}`;
+    }
+
+    function syncFullIdAndImageHint(updateImageIfAuto = false) {
+      const farm = els.farmId.value.trim() || "sarn-fun";
+      const rid = els.rabbitId.value.trim();
+      els.fullId.value = rid ? `${farm}:${rid}` : "";
+      if (updateImageIfAuto && rid) {
+        const compact = rid.replace(/-/g, "");
+        els.cardImage.value = `images/cards/${compact}.jpg`;
+      }
+    }
+
+    function parsePatternsInput() {
+      try {
+        const arr = JSON.parse(els.patternEnums.value || "[]");
+        return Array.isArray(arr) ? arr.filter(Boolean) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function buildPayloadObject() {
+      const farmId = els.farmId.value.trim() || "sarn-fun";
+      const rabbitId = els.rabbitId.value.trim();
+      const fullId = `${farmId}:${rabbitId}`;
+      const amountRaw = els.priceAmount.value.trim();
+      const amountVal = amountRaw === "" ? null : Number(amountRaw);
+      const patternArr = parsePatternsInput();
+
+      return {
+        id: fullId,
+        farm_id: farmId,
+        rabbit_id: rabbitId,
+        name: els.name.value.trim(),
+        breed_enum: els.breed.value || "MU",
+        gender: els.gender.value || "-",
+        birth_date: els.birthDate.value || "",
+        color_group: els.colorGroup.value || "",
+        color_enum: els.colorEnum.value || "UNSPECIFIED",
+        pattern_group: patternArr.length ? (els.patternGroup.value || "") : "",
+        pattern_enums: patternArr,
+        motto: els.motto.value.trim(),
+        microchip: cleanMicrochip(els.microchip.value),
+        price: {
+          amount: Number.isFinite(amountVal) ? amountVal : null,
+          currency: "THB",
+          status: els.priceStatus.value || "NOT_FOR_SALE"
+        },
+        special_traits: parseCsvList(els.traits.value),
+        temperament: parseCsvList(els.temperament.value),
+        diet: {
+          staple: els.dietStaple.value.trim(),
+          treats: parseCsvList(els.dietTreats.value),
+          notes: els.dietNotes.value.trim()
+        },
+        qr_code: {
+          target_url: `https://rabbitworld.click/rabbit.html?id=${encodeURIComponent(fullId)}`,
+          image_url: ""
+        },
+        card_image: uploadedImageDataUrl || els.cardImage.value.trim(),
+        source_type: "firestore_admin",
+        visibility: els.visibility.value || "public"
+      };
+    }
+
+    function getColorInfo(code) {
+      const found = (window.RW_COLORS || []).find((c) => c.enumVal === code);
+      if (found) return { label: `${found.name} (${code})`, hex: found.hex };
+      return { label: code === "UNSPECIFIED" || code === "UNKNOWN" ? "ไม่ระบุ" : code, hex: "#e2e8f0" };
+    }
+
+    function getPatternDisplay(code) {
+      const found = (window.RW_PATTERNS || []).find((p) => p.enumVal === code);
+      return found ? found.name : code;
+    }
+
+    function updatePreview() {
+      syncFullIdAndImageHint(false);
+      const p = buildPayloadObject();
+      const breedLabel = breedMap[p.breed_enum] || p.breed_enum;
+      const colorInfo = getColorInfo(p.color_enum);
+      if (els.selectedColorSwatch) els.selectedColorSwatch.style.background = colorInfo.hex;
+
+      const priceText = p.price.status === "FOR_SALE"
+        ? (p.price.amount != null ? `เปิดขาย · ${p.price.amount.toLocaleString("th-TH")} บาท` : "เปิดขาย")
+        : p.price.status === "RESERVED" ? "จองแล้ว"
+        : p.price.status === "CONTACT" ? "สอบถามราคา" : "ไม่ได้เปิดขาย";
+      const priceClass = p.price.status === "FOR_SALE" ? "text-bg-success"
+        : p.price.status === "RESERVED" ? "text-bg-warning text-dark"
+        : p.price.status === "CONTACT" ? "text-bg-info text-dark" : "text-bg-secondary";
+
+      els.previewCard.innerHTML = `
+        <div class="preview-img-frame">
+          ${p.card_image
+            ? `<img src="${escapeHtml(p.card_image)}" alt="preview" class="preview-img" onerror="this.outerHTML='<div class=\\'preview-placeholder\\'><i class=\\'fa-regular fa-image fa-2x mb-2 d-block\\'></i><div class=\\'small\\'>ยังไม่มีไฟล์รูปภาพ — อัปโหลดรูปด้านซ้ายได้เลย</div></div>'">`
+            : `<div class="preview-placeholder"><i class="fa-regular fa-image fa-2x mb-2 d-block"></i><div class="small">ยังไม่ได้เลือกรูปกระต่าย</div></div>`
+          }
+        </div>
+        <div class="card-body p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <h3 class="h5 fw-bold mb-1">${escapeHtml(p.name || "ชื่อน้องกระต่าย")}</h3>
+              <span class="badge ${priceClass} rounded-pill">${escapeHtml(priceText)}</span>
+              ${p.visibility === "private" ? `<span class="badge text-bg-dark rounded-pill ms-1">Private</span>` : ""}
+            </div>
+            <span class="badge text-bg-light border text-secondary font-monospace">${escapeHtml(p.rabbit_id || "rb-xxx")}</span>
+          </div>
+          <p class="small text-muted mb-1">
+            <strong>พันธุ์:</strong> ${escapeHtml(breedLabel)}
+            ${p.gender && p.gender !== "-" ? ` | <strong>เพศ:</strong> ${escapeHtml(p.gender)}` : ""}
+          </p>
+          ${p.birth_date ? `<p class="small text-muted mb-1"><strong>วันเกิด:</strong> ${escapeHtml(p.birth_date)}</p>` : ""}
+          <p class="small text-muted mb-2 d-flex align-items-center gap-2">
+            <span><strong>สี:</strong></span>
+            <span class="swatch-dot" style="width:14px;height:14px;background:${escapeHtml(colorInfo.hex)};"></span>
+            <span>${escapeHtml(colorInfo.label)}</span>
+          </p>
+          ${p.pattern_enums.length ? `<div class="d-flex flex-wrap gap-1 mb-2">${p.pattern_enums.map((ev) => `<span class="trait-pill">${escapeHtml(getPatternDisplay(ev))}</span>`).join("")}</div>` : ""}
+          ${p.motto ? `<p class="small mb-2">${escapeHtml(p.motto)}</p>` : ""}
+          ${p.microchip ? `<div class="mb-2"><span class="chip-pill font-monospace"><i class="fa-solid fa-microchip me-1"></i>${escapeHtml(p.microchip)}</span></div>` : ""}
+          ${p.special_traits.length ? `<div class="small text-muted mb-1"><strong>จุดเด่น:</strong> ${p.special_traits.map(escapeHtml).join(", ")}</div>` : ""}
+          ${p.temperament.length ? `<div class="small text-muted mb-1"><strong>นิสัย:</strong> ${p.temperament.map(escapeHtml).join(", ")}</div>` : ""}
+          ${p.diet.staple ? `<div class="small text-muted mb-0"><strong>อาหารหลัก:</strong> ${escapeHtml(p.diet.staple)}</div>` : ""}
+        </div>
+      `;
+      const displayJson = {
+        ...p,
+        card_image: p.card_image.startsWith("data:image/")
+          ? `[uploaded image ~${Math.round((p.card_image.length * 3) / 4 / 1024)} KB]`
+          : p.card_image
+      };
+      els.jsonPreview.textContent = JSON.stringify(displayJson, null, 2);
+    }
+
+    function fillFormFromRabbit(r) {
+      els.farmId.value = r.farm_id || "sarn-fun";
+      els.rabbitId.value = r.rabbit_id || String(r.id || "").split(":").pop() || "";
+      els.name.value = r.name || "";
+      els.breed.value = breedMap[r.breed_enum] ? r.breed_enum : "MU";
+      els.gender.value = ["-", "ผู้", "เมีย"].includes(r.gender) ? r.gender : "-";
+      els.birthDate.value = r.birth_date || "";
+      els.visibility.value = r.visibility === "private" ? "private" : "public";
+      els.microchip.value = r.microchip || "";
+      els.motto.value = r.motto || "";
+
+      const cEnum = r.color_enum || "UNSPECIFIED";
+      const foundColor = (window.RW_COLORS || []).find((c) => c.enumVal === cEnum);
+      els.colorGroup.value = r.color_group || foundColor?.group || "SELF";
+      els.colorEnum.value = cEnum;
+      els.selectedColorText.textContent = foundColor ? `${foundColor.name} (${cEnum})` : `ไม่ระบุ (${cEnum})`;
+      if (els.selectedColorSwatch) els.selectedColorSwatch.style.background = foundColor ? foundColor.hex : "#e2e8f0";
+
+      const pats = Array.isArray(r.pattern_enums) ? r.pattern_enums.filter(Boolean) : [];
+      els.patternGroup.value = r.pattern_group || (pats.length ? "BROKEN" : "");
+      els.patternEnums.value = JSON.stringify(pats);
+      els.selectedPatternText.textContent = pats.length
+        ? pats.map(getPatternDisplay).join(", ")
+        : "ไม่มีลวดลาย";
+
+      els.priceStatus.value = r.price?.status || "NOT_FOR_SALE";
+      els.priceAmount.value = r.price?.amount ?? "";
+      if (String(r.card_image || "").startsWith("data:image/")) {
+        els.cardImage.value = "";
+        rawPhotoDataUrl = r.card_image;
+        rawPhotoMetaText = "";
+        setUploadedImage(r.card_image);
+      } else {
+        rawPhotoDataUrl = "";
+        rawPhotoMetaText = "";
+        setUploadedImage("");
+        els.cardImage.value = r.card_image || "";
+      }
+      els.traits.value = Array.isArray(r.special_traits) ? r.special_traits.join(", ") : "";
+      els.temperament.value = Array.isArray(r.temperament) ? r.temperament.join(", ") : "";
+      els.dietStaple.value = r.diet?.staple || "";
+      els.dietTreats.value = Array.isArray(r.diet?.treats) ? r.diet.treats.join(", ") : "";
+      els.dietNotes.value = r.diet?.notes || "";
+
+      els.btnDelete.classList.toggle("d-none", r._origin !== "firestore");
+      updatePreview();
+    }
+
+    function resetToNewRabbit() {
+      els.existingSelect.value = "";
+      els.farmId.value = "sarn-fun";
+      els.rabbitId.value = suggestNextRabbitId();
+      rawPhotoDataUrl = "";
+      rawPhotoMetaText = "";
+      setUploadedImage("");
+      syncFullIdAndImageHint(true);
+      els.name.value = "";
+      els.breed.value = "MU";
+      els.gender.value = "-";
+      els.birthDate.value = "";
+      els.visibility.value = "public";
+      els.microchip.value = "";
+      els.motto.value = "";
+      els.colorGroup.value = "SELF";
+      els.colorEnum.value = "UNSPECIFIED";
+      els.selectedColorText.textContent = "ไม่ระบุ (UNSPECIFIED)";
+      if (els.selectedColorSwatch) els.selectedColorSwatch.style.background = "#e2e8f0";
+      els.patternGroup.value = "";
+      els.patternEnums.value = "[]";
+      els.selectedPatternText.textContent = "ไม่มีลวดลาย";
+      els.priceStatus.value = "NOT_FOR_SALE";
+      els.priceAmount.value = "";
+      els.traits.value = "";
+      els.temperament.value = "";
+      els.dietStaple.value = "";
+      els.dietTreats.value = "";
+      els.dietNotes.value = "";
+      els.btnDelete.classList.add("d-none");
+      updatePreview();
+    }
+
+    async function refreshData() {
+      const result = await loadRabbitsMerged({ includePrivate: isAdmin });
+      if (result.meta && result.meta.breed_enum && Object.keys(result.meta.breed_enum).length) {
+        breedMap = { ...DEFAULT_BREEDS, ...result.meta.breed_enum };
+      }
+      populateBreeds();
+      allRabbits = result.items;
+
+      const prevSelected = els.existingSelect.value;
+      els.existingSelect.innerHTML = `<option value="">-- สร้างกระต่ายตัวใหม่ --</option>` +
+        allRabbits.map((r) => {
+          const tag = r._origin === "firestore" ? "☁️ Firestore" : "📄 JSON";
+          const vis = r.visibility === "private" ? " [Private]" : "";
+          return `<option value="${escapeHtml(r.id)}">${escapeHtml(r.rabbit_id || r.id)} — ${escapeHtml(r.name)} (${tag}${vis})</option>`;
+        }).join("");
+      if (prevSelected && allRabbits.some((r) => r.id === prevSelected)) {
+        els.existingSelect.value = prevSelected;
+      }
+
+      els.dbCountBadge.innerHTML = result.firestoreOk
+        ? `<span class="db-dot online"></span>Firestore: ${result.firestoreCount} | JSON: ${result.staticCount}`
+        : `<span class="db-dot"></span>JSON: ${result.staticCount}`;
+
+      if (!els.rabbitId.value.trim()) {
+        resetToNewRabbit();
+      } else {
+        updatePreview();
+      }
+    }
+
+    function renderAuthBar(user) {
+      if (!user) {
+        els.authBar.innerHTML = `
+          <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 py-2 fw-semibold" id="btnGoogleSignIn">
+            <i class="fa-brands fa-google me-1"></i> เข้าสู่ระบบด้วย Google
+          </button>
+        `;
+        document.getElementById("btnGoogleSignIn").addEventListener("click", handleGoogleSignIn);
+        els.authWarning.innerHTML = `
+          <i class="fa-solid fa-lock me-1"></i>
+          กรุณาเข้าสู่ระบบด้วยบัญชี Google เจ้าของฟาร์มก่อนบันทึก (หรือกดปุ่ม <strong>เข้าสู่ระบบ Google เพื่อบันทึก</strong> ด้านล่างได้เลย)
+        `;
+        els.authWarning.classList.remove("d-none");
+        els.btnSave.disabled = false;
+        els.btnSave.innerHTML = `<i class="fa-brands fa-google me-1"></i> เข้าสู่ระบบ Google เพื่อบันทึก`;
+        return;
+      }
+
+      isAdmin = FARM_ADMIN_EMAILS.includes(String(user.email || "").toLowerCase());
+      els.authBar.innerHTML = `
+        <div class="auth-pill-box d-flex align-items-center gap-2">
+          ${user.photoURL ? `<img src="${escapeHtml(user.photoURL)}" class="admin-avatar border" alt="admin">` : ""}
+          <div class="text-end lh-sm pe-1">
+            <div class="small fw-semibold">${escapeHtml(user.displayName || user.email)}</div>
+            <div class="text-muted" style="font-size:11px;">${escapeHtml(user.email || "")}</div>
+          </div>
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="btnSignOut">ออก</button>
+        </div>
+      `;
+      document.getElementById("btnSignOut").addEventListener("click", () => signOut(auth));
+
+      if (!isAdmin) {
+        els.authWarning.innerHTML = `
+          <i class="fa-solid fa-triangle-exclamation me-1"></i>
+          บัญชี <code>${escapeHtml(user.email)}</code> ไม่ใช่บัญชีแอดมินฟาร์ม (<code>${escapeHtml(FARM_ADMIN_EMAILS.join(", "))}</code>) — กรุณากด <strong>ออก</strong> แล้วล็อกอินด้วยบัญชีเจ้าของฟาร์ม
+        `;
+        els.authWarning.classList.remove("d-none");
+        els.btnSave.disabled = false;
+        els.btnSave.innerHTML = `<i class="fa-solid fa-cloud-arrow-up me-1"></i> บันทึกขึ้น Firebase Firestore`;
+      } else {
+        els.authWarning.classList.add("d-none");
+        els.btnSave.disabled = false;
+        els.btnSave.innerHTML = `<i class="fa-solid fa-cloud-arrow-up me-1"></i> บันทึกขึ้น Firebase Firestore`;
+      }
+    }
+
+    async function handleGoogleSignIn() {
+      hideStatus();
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        showStatus("danger", `เข้าสู่ระบบ Google ไม่สำเร็จ: <code>${escapeHtml(err.code || err.message)}</code>`);
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      isAdmin = Boolean(user && FARM_ADMIN_EMAILS.includes(String(user.email || "").toLowerCase()));
+      renderAuthBar(user);
+      await refreshData();
+    });
+
+    // Event listeners
+    els.existingSelect.addEventListener("change", () => {
+      hideStatus();
+      const id = els.existingSelect.value;
+      if (!id) {
+        resetToNewRabbit();
+        return;
+      }
+      const found = allRabbits.find((r) => r.id === id);
+      if (found) fillFormFromRabbit(found);
+    });
+
+    els.btnNewRabbit.addEventListener("click", () => {
+      hideStatus();
+      resetToNewRabbit();
+    });
+
+    els.btnCleanChip.addEventListener("click", () => {
+      els.microchip.value = cleanMicrochip(els.microchip.value);
+      updatePreview();
+    });
+
+    els.microchip.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        els.microchip.value = cleanMicrochip(els.microchip.value);
+        updatePreview();
+      }
+    });
+
+    els.microchip.addEventListener("blur", () => {
+      if (els.microchip.value.trim()) {
+        els.microchip.value = cleanMicrochip(els.microchip.value);
+        updatePreview();
+      }
+    });
+
+    els.btnClearColor.addEventListener("click", () => {
+      els.colorGroup.value = "";
+      els.colorEnum.value = "UNSPECIFIED";
+      els.selectedColorText.textContent = "ไม่ระบุ (UNSPECIFIED)";
+      if (els.selectedColorSwatch) els.selectedColorSwatch.style.background = "#e2e8f0";
+      updatePreview();
+    });
+
+    els.btnClearPattern.addEventListener("click", () => {
+      els.patternGroup.value = "";
+      els.patternEnums.value = "[]";
+      els.selectedPatternText.textContent = "ไม่มีลวดลาย";
+      updatePreview();
+    });
+
+    // Photo upload events
+    els.uploadDropzone.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      els.photoFileInput.click();
+    });
+    els.btnChangePhoto.addEventListener("click", () => els.photoFileInput.click());
+    els.btnClearPhoto.addEventListener("click", () => {
+      rawPhotoDataUrl = "";
+      rawPhotoMetaText = "";
+      setUploadedImage("");
+    });
+    if (els.btnGenIdCard) {
+      els.btnGenIdCard.addEventListener("click", handleGenerateIdCard);
+    }
+    if (els.btnUseGeneratedCard) {
+      els.btnUseGeneratedCard.addEventListener("click", () => {
+        if (!lastGeneratedCard) return;
+        setUploadedImage(lastGeneratedCard.jpegUrl, lastGeneratedCard.metaText);
+        if (idCardModalInst) idCardModalInst.hide();
+        showStatus("success", `<i class="fa-solid fa-wand-magic-sparkles me-1"></i> นำ <strong>Rabbitland ID Card</strong> เข้าฟอร์มแล้ว — กดปุ่ม <strong>บันทึกขึ้น Firebase Firestore</strong> เพื่ออัปเดตบนเว็บได้เลย!`);
+      });
+    }
+    if (els.btnDownloadIdCard) {
+      els.btnDownloadIdCard.addEventListener("click", () => {
+        if (!lastGeneratedCard) return;
+        const a = document.createElement("a");
+        a.download = `rabbit-id-card-${String(lastGeneratedCard.rabbitId).replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
+        a.href = lastGeneratedCard.hdPngUrl;
+        a.click();
+      });
+    }
+    if (els.btnRestoreRawPhoto) {
+      els.btnRestoreRawPhoto.addEventListener("click", () => {
+        if (!rawPhotoDataUrl) return;
+        setUploadedImage(rawPhotoDataUrl, rawPhotoMetaText || "คืนค่ารูปปกติเดิมแล้ว");
+        if (idCardModalInst) idCardModalInst.hide();
+      });
+    }
+    els.photoFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) handleSelectedPhotoFile(file);
+    });
+    els.uploadDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      els.uploadDropzone.classList.add("is-dragover");
+    });
+    els.uploadDropzone.addEventListener("dragleave", () => {
+      els.uploadDropzone.classList.remove("is-dragover");
+    });
+    els.uploadDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      els.uploadDropzone.classList.remove("is-dragover");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleSelectedPhotoFile(file);
+    });
+
+    document.addEventListener("rabbit:color-selected", updatePreview);
+    document.addEventListener("rabbit:pattern-selected", updatePreview);
+    els.form.addEventListener("input", updatePreview);
+    els.form.addEventListener("change", updatePreview);
+
+    els.btnCopyJson.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(buildPayloadObject(), null, 2));
+        showStatus("info", "คัดลอก JSON ลงคลิปบอร์ดแล้ว!");
+      } catch (_) {}
+    });
+
+    els.form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideStatus();
+
+      if (!currentUser) {
+        try {
+          const cred = await signInWithPopup(auth, googleProvider);
+          currentUser = cred.user;
+          isAdmin = FARM_ADMIN_EMAILS.includes(String(currentUser.email || "").toLowerCase());
+          renderAuthBar(currentUser);
+        } catch (err) {
+          showStatus("danger", `เข้าสู่ระบบ Google ไม่สำเร็จ: <code>${escapeHtml(err.code || err.message)}</code>`);
+          return;
+        }
+      }
+
+      if (!isAdmin) {
+        showStatus(
+          "warning",
+          `บัญชี <code>${escapeHtml(currentUser?.email || "")}</code> ไม่ใช่แอดมินฟาร์ม (<code>${escapeHtml(FARM_ADMIN_EMAILS.join(", "))}</code>) — กรุณาออกแล้วล็อกอินด้วยบัญชีเจ้าของฟาร์ม`
+        );
+        return;
+      }
+
+      const payload = buildPayloadObject();
+      if (!payload.rabbit_id || !payload.name) {
+        showStatus("warning", "กรุณากรอกรหัสกระต่าย (rabbit_id) และชื่อน้องกระต่ายให้ครบ");
+        return;
+      }
+
+      els.btnSave.disabled = true;
+      els.btnSave.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1"></i> กำลังบันทึก...`;
+
+      try {
+        const ref = doc(db, "rabbits", payload.id);
+        const existingSnap = await getDoc(ref);
+
+        const docData = existingSnap.exists()
+          ? {
+              ...payload,
+              created_by: existingSnap.data().created_by || currentUser.uid,
+              created_at: existingSnap.data().created_at || serverTimestamp(),
+              updated_at: serverTimestamp()
+            }
+          : {
+              ...payload,
+              created_by: currentUser.uid,
+              created_at: serverTimestamp(),
+              updated_at: serverTimestamp()
+            };
+
+        await setDoc(ref, docData);
+        await refreshData();
+        els.existingSelect.value = payload.id;
+        els.btnDelete.classList.remove("d-none");
+
+        const profileHref = `rabbit.html?id=${encodeURIComponent(payload.id)}`;
+        showStatus(
+          "success",
+          `<i class="fa-solid fa-circle-check me-1"></i> บันทึก <strong>${escapeHtml(payload.name)}</strong> (<code>${escapeHtml(payload.id)}</code>) ขึ้น Firestore สำเร็จ! ` +
+          `<a href="${profileHref}" class="alert-link ms-2">เปิดดูหน้าโปรไฟล์ &rarr;</a>`
+        );
+      } catch (err) {
+        console.error(err);
+        showStatus(
+          "danger",
+          `<i class="fa-solid fa-circle-xmark me-1"></i> บันทึกไม่สำเร็จ: <code>${escapeHtml(err.code || err.message)}</code>`
+        );
+      } finally {
+        renderAuthBar(currentUser);
+      }
+    });
+
+    els.btnDelete.addEventListener("click", async () => {
+      const id = els.fullId.value.trim();
+      if (!id || !isAdmin) return;
+      if (!confirm(`ยืนยันลบข้อมูล ${id} ออกจาก Firestore?`)) return;
+      try {
+        await deleteDoc(doc(db, "rabbits", id));
+        showStatus("warning", `ลบเอกสาร <code>${escapeHtml(id)}</code> ออกจาก Firestore แล้ว`);
+        await refreshData();
+        resetToNewRabbit();
+      } catch (err) {
+        showStatus("danger", `ลบไม่สำเร็จ: <code>${escapeHtml(err.code || err.message)}</code>`);
+      }
+    });
+  </script>
+</body>
+</html>

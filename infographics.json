@@ -4,13 +4,20 @@
     "title": "Infographic ประจำฟาร์ม",
     "category": "info",
     "summary": "แนะนำ sarn-fun rabbit land",
-    "image": "images/infographics/landing.jpeg"
+    "image": "images/infographics/landing.webp"
+  },
+  {
+    "id": "info-003",
+    "title": "ESP32 Microchip Solution : 3 Entry Gate",
+    "category": "system",
+    "summary": "ระบบอ่าน Microchip และเข้าถึงโปรไฟล์กระต่าย 3 ช่องทาง (จอ ESP32, มือถือภาคสนาม, คอมพิวเตอร์ในฟาร์ม)",
+    "image": "images/infographics/3entry_gate.webp"
   },
   {
     "id": "info-002",
     "title": "หลักการ Rabbitland",
     "category": "principle",
     "summary": "อธิบายหลักการ",
-    "image": "images/infographics/principle.png"
+    "image": "images/infographics/principle.webp"
   }
 ]

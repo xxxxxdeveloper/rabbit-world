@@ -1,0 +1,315 @@
+<style>
+  .rw-btn {
+    padding: 8px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .rw-btn-primary {
+    background: #0f172a;
+    color: #ffffff;
+    border-color: #0f172a;
+  }
+  .rw-modal[hidden] {
+    display: none;
+  }
+  .rw-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.55);
+  }
+  .rw-card {
+    width: 100%;
+    max-width: 500px;
+    max-height: 92vh;
+    overflow: auto;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .rw-head,
+  .rw-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rw-head {
+    margin-bottom: 12px;
+  }
+  .rw-foot {
+    margin-top: 14px;
+  }
+  .rw-wheel-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .rw-wheel-wrap svg {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    user-select: none;
+  }
+  .rw-arc {
+    cursor: pointer;
+  }
+  .rw-arc.is-active {
+    stroke: #0f172a;
+    stroke-width: 3;
+  }
+  .rw-label {
+    pointer-events: none;
+    font-size: 11px;
+    font-weight: 600;
+    fill: #0f172a;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .rw-label.light {
+    fill: #f8fafc;
+  }
+  .rw-readout {
+    width: 100%;
+    font-size: 13px;
+    text-align: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+</style>
+
+<button type="button" class="rw-btn" id="btnOpenColorWidget">
+  เลือกสี: <span id="selectedColorText">ยังไม่เลือก (UNSPECIFIED)</span>
+</button>
+<input type="hidden" id="colorGroupInput" name="color_group" value="SELF" />
+<input type="hidden" id="colorEnumInput" name="color_enum" value="UNSPECIFIED" />
+
+<div id="colorWidgetModal" class="rw-modal" hidden role="dialog" aria-modal="true" aria-label="เลือกสีกระต่าย">
+  <div class="rw-card">
+    <div class="rw-head">
+      <strong>เลือกสีกระต่าย (3 วง)</strong>
+      <button type="button" class="rw-btn" id="btnCloseColorWidget">ปิด</button>
+    </div>
+
+    <div id="widgetWheelMount" class="rw-wheel-wrap"></div>
+
+    <div class="rw-foot">
+      <button type="button" class="rw-btn" id="btnResetColorWidget">รีเซ็ตเป็นดำสนิท</button>
+      <button type="button" class="rw-btn rw-btn-primary" id="btnConfirmColorWidget">ยืนยันสี</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // เหลือเฉพาะ 5 กลุ่มหลักในวงกลาง
+  const GROUPS = [
+    { key: "SELF",        label: "สีพื้น",    fill: "#e2e8f0" },
+    { key: "AGOUTI",      label: "อะกูติ",    fill: "#fde68a" },
+    { key: "SHADED",      label: "เฉด",       fill: "#fed7aa" },
+    { key: "TAN_PATTERN", label: "สร้อย/แทน", fill: "#fecdd3" },
+    { key: "AOV_MARKED",  label: "ลาย/AOV",   fill: "#ddd6fe" }
+  ];
+
+  const COLORS = [
+    { enumVal: "SELF_BLACK",           group: "SELF",        name: "ดำสนิท",        hex: "#171717", dark: true },
+    { enumVal: "SELF_BLUE",            group: "SELF",        name: "บลู",           hex: "#4b5568", dark: true },
+    { enumVal: "SELF_CHOCOLATE",       group: "SELF",        name: "ช็อกโกแลต",     hex: "#5c3a28", dark: true },
+    { enumVal: "SELF_LILAC",           group: "SELF",        name: "ไลแลค",         hex: "#b8a9b8", dark: false },
+    { enumVal: "SELF_WHITE_BEW",       group: "SELF",        name: "ขาวตาฟ้า",      hex: "#f8fafc", dark: false },
+    { enumVal: "SELF_WHITE_REW",       group: "SELF",        name: "ขาวตาแดง",      hex: "#fff1f2", dark: false },
+    { enumVal: "AGOUTI_CHESTNUT",      group: "AGOUTI",      name: "เชสต์นัต",      hex: "#8b5a2b", dark: true },
+    { enumVal: "AGOUTI_CHINCHILLA",    group: "AGOUTI",      name: "ชินชิลล่า",     hex: "#8e969e", dark: true },
+    { enumVal: "AGOUTI_OPAL",          group: "AGOUTI",      name: "โอปอล",         hex: "#7c8fa6", dark: true },
+    { enumVal: "AGOUTI_LYNX",          group: "AGOUTI",      name: "ลินซ์",         hex: "#d6a47c", dark: false },
+    { enumVal: "AGOUTI_SQUIRREL",      group: "AGOUTI",      name: "สควีเรล",       hex: "#6b7f93", dark: true },
+    { enumVal: "SHADED_TORTOISESHELL", group: "SHADED",      name: "ทอร์ต",         hex: "#b45309", dark: true },
+    { enumVal: "SHADED_SABLE_POINT",   group: "SHADED",      name: "เซเบิลพอยต์",   hex: "#efe6d8", dark: false },
+    { enumVal: "SHADED_SIAMESE_SABLE", group: "SHADED",      name: "สยามเซเบิล",    hex: "#6d3b2e", dark: true },
+    { enumVal: "SHADED_SMOKE_PEARL",   group: "SHADED",      name: "สโมกเพิร์ล",    hex: "#9ca3af", dark: false },
+    { enumVal: "TAN_OTTER",            group: "TAN_PATTERN", name: "ออตเตอร์",       hex: "#27272a", dark: true },
+    { enumVal: "TAN_SILVER_MARTEN",    group: "TAN_PATTERN", name: "ซิลเวอร์มาร์เทน", hex: "#334155", dark: true },
+    { enumVal: "TAN_TAN",              group: "TAN_PATTERN", name: "แทน",           hex: "#3f1d14", dark: true },
+    { enumVal: "AOV_ORANGE",           group: "AOV_MARKED",  name: "ส้มสด",         hex: "#ea580c", dark: true },
+    { enumVal: "AOV_FAWN",             group: "AOV_MARKED",  name: "ฟางข้าว",       hex: "#eab308", dark: false },
+    { enumVal: "AOV_CREAM",            group: "AOV_MARKED",  name: "ครีมอ่อน",      hex: "#fef3c7", dark: false },
+    { enumVal: "AOV_HIMALAYAN",        group: "AOV_MARKED",  name: "หิมาลายัน",     hex: "#f1f5f9", dark: false },
+    { enumVal: "AOV_STEEL",            group: "AOV_MARKED",  name: "สตีล",          hex: "#374151", dark: true },
+    { enumVal: "MARKED_BROKEN",        group: "AOV_MARKED",  name: "ลายด่าง",        hex: "#57534e", dark: true },
+    { enumVal: "MARKED_DUTCH",         group: "AOV_MARKED",  name: "ดัตช์",         hex: "#1f2937", dark: true },
+    { enumVal: "MARKED_HOTOT",         group: "AOV_MARKED",  name: "ฮอตอต",         hex: "#e5e7eb", dark: false }
+  ];
+
+  const mount = document.getElementById("widgetWheelMount");
+  mount.innerHTML = `
+    <svg viewBox="-240 -240 480 480" role="group" aria-label="ตัวเลือกสีกระต่าย 3 วง">
+      <defs>
+        <radialGradient id="rwShadedGrad" cx="50%" cy="85%" r="65%">
+          <stop offset="0%" stop-color="#1f1612" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#1f1612" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g id="rwOuterRing"></g>
+      <g id="rwMiddleRing"></g>
+      <g id="rwInnerCore">
+        <circle id="rwCoreSwatch" r="68" fill="#171717" stroke="#0f172a" stroke-width="2" />
+        <circle id="rwCoreOverlay" r="68" fill="transparent" />
+        <text id="rwCoreTitle" y="-10" text-anchor="middle" font-size="14" font-weight="700">-</text>
+        <text id="rwCoreGroup" y="10" text-anchor="middle" font-size="11">-</text>
+        <text id="rwCoreEnum" y="28" text-anchor="middle" font-size="10">-</text>
+      </g>
+    </svg>
+    <div class="rw-readout" id="rwPickerOutput"></div>
+  `;
+
+  const modal = document.getElementById("colorWidgetModal");
+  const btnOpen = document.getElementById("btnOpenColorWidget");
+  const btnClose = document.getElementById("btnCloseColorWidget");
+  const btnConfirm = document.getElementById("btnConfirmColorWidget");
+  const btnReset = document.getElementById("btnResetColorWidget");
+  const groupInput = document.getElementById("colorGroupInput");
+  const enumInput = document.getElementById("colorEnumInput");
+  const selectedText = document.getElementById("selectedColorText");
+
+  const validGroup = (key) => GROUPS.some(g => g.key === key) ? key : "SELF";
+  let activeGroup = validGroup(groupInput.value);
+  let activeColor = COLORS.find(c => c.enumVal === enumInput.value) || COLORS[0];
+
+  const polar = (r, deg) => {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+  };
+
+  const donut = (rIn, rOut, start, end) => {
+    const p1 = polar(rOut, start), p2 = polar(rOut, end), p3 = polar(rIn, end), p4 = polar(rIn, start);
+    const large = end - start > 180 ? 1 : 0;
+    return `M ${p1.x} ${p1.y} A ${rOut} ${rOut} 0 ${large} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rIn} ${rIn} 0 ${large} 0 ${p4.x} ${p4.y} Z`;
+  };
+
+  function renderRings() {
+    const middleEl = document.getElementById("rwMiddleRing");
+    const outerEl = document.getElementById("rwOuterRing");
+    middleEl.innerHTML = "";
+    outerEl.innerHTML = "";
+
+    const gStep = 360 / GROUPS.length;
+    GROUPS.forEach((g, i) => {
+      const start = i * gStep, end = start + gStep;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", donut(74, 132, start, end));
+      path.setAttribute("fill", g.fill);
+      path.setAttribute("stroke", "#ffffff");
+      path.setAttribute("stroke-width", "2");
+      path.setAttribute("class", `rw-arc ${g.key === activeGroup ? "is-active" : ""}`);
+      path.addEventListener("click", () => {
+        activeGroup = g.key;
+        activeColor = COLORS.find(c => c.group === activeGroup) || COLORS[0];
+        updateCore();
+        renderRings();
+      });
+      middleEl.appendChild(path);
+
+      const mid = polar(103, start + gStep / 2);
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", mid.x);
+      t.setAttribute("y", mid.y);
+      t.setAttribute("class", "rw-label");
+      t.textContent = g.label;
+      middleEl.appendChild(t);
+    });
+
+    const list = COLORS.filter(c => c.group === activeGroup);
+    const cStep = 360 / list.length;
+    list.forEach((c, i) => {
+      const start = i * cStep, end = start + cStep;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", donut(138, 222, start, end));
+      path.setAttribute("fill", c.hex);
+      path.setAttribute("stroke", "#ffffff");
+      path.setAttribute("stroke-width", "2");
+      path.setAttribute("class", `rw-arc ${c.enumVal === activeColor.enumVal ? "is-active" : ""}`);
+      path.addEventListener("click", () => {
+        activeColor = c;
+        updateCore();
+        renderRings();
+      });
+      outerEl.appendChild(path);
+
+      const mid = polar(180, start + cStep / 2);
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("x", mid.x);
+      t.setAttribute("y", mid.y);
+      t.setAttribute("class", `rw-label ${c.dark ? "light" : ""}`);
+      t.textContent = c.name;
+      outerEl.appendChild(t);
+    });
+  }
+
+  function updateCore() {
+    const grp = GROUPS.find(g => g.key === activeGroup) || GROUPS[0];
+    document.getElementById("rwCoreSwatch").setAttribute("fill", activeColor.hex);
+    document.getElementById("rwCoreOverlay").setAttribute(
+      "fill",
+      activeGroup === "SHADED" ? "url(#rwShadedGrad)" : "transparent"
+    );
+    const fg = activeColor.dark ? "#ffffff" : "#0f172a";
+    document.getElementById("rwCoreTitle").textContent = activeColor.name;
+    document.getElementById("rwCoreTitle").setAttribute("fill", fg);
+    document.getElementById("rwCoreGroup").textContent = `${grp.label} (${activeGroup})`;
+    document.getElementById("rwCoreGroup").setAttribute("fill", fg);
+    document.getElementById("rwCoreEnum").textContent = activeColor.enumVal;
+    document.getElementById("rwCoreEnum").setAttribute("fill", activeColor.dark ? "#fde68a" : "#92400e");
+    document.getElementById("rwPickerOutput").innerHTML =
+      `เลือกแล้ว: <strong>${activeColor.name}</strong> · <code>${activeGroup}</code> · <code>${activeColor.enumVal}</code>`;
+  }
+
+  function openModal() {
+    activeGroup = validGroup(groupInput.value);
+    activeColor = COLORS.find(c => c.enumVal === enumInput.value) || COLORS.find(c => c.group === activeGroup) || COLORS[0];
+    updateCore();
+    renderRings();
+    modal.hidden = false;
+    btnConfirm.focus();
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    btnOpen.focus();
+  }
+
+  btnOpen.addEventListener("click", openModal);
+  btnClose.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  btnConfirm.addEventListener("click", () => {
+    groupInput.value = activeGroup;
+    enumInput.value = activeColor.enumVal;
+    selectedText.textContent = `${activeColor.name} (${activeColor.enumVal})`;
+    document.dispatchEvent(new CustomEvent("rabbit:color-selected", {
+      detail: { color_group: activeGroup, color_enum: activeColor.enumVal }
+    }));
+    closeModal();
+  });
+  btnReset.addEventListener("click", () => {
+    activeGroup = "SELF";
+    activeColor = COLORS[0];
+    updateCore();
+    renderRings();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!modal.hidden && e.key === "Escape") closeModal();
+  });
+})();
+</script>

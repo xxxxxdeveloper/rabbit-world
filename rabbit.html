@@ -6,6 +6,8 @@
   <title>กระต่ายในฟาร์ม — sarn-fun rabbit land</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="swipe_navigation.css?v=20261230c" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     body {
       background: linear-gradient(180deg, #f3f9ff 0%, #f4f7f6 100%);
@@ -30,8 +32,97 @@
       background: #f8fafc;
     }
     .single-view .rabbit-img {
-      max-height: 75vh;
+      max-height: 70vh;
     }
+    .chip-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+    }
+    .trait-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .profile-section {
+      border-top: 1px solid #eef2f7;
+      padding-top: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    .card-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    .qr-modal-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .qr-modal-box img,
+    .qr-modal-box canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    .qr-url-preview {
+      font-size: 0.75rem;
+      color: #64748b;
+      word-break: break-all;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+    }
+    .share-channels-panel {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .share-channels-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .share-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #ffffff;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .share-chip:hover {
+      color: #ffffff;
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .share-chip.is-line { background: #06c755; }
+    .share-chip.is-fb { background: #1877f2; }
+    .share-chip.is-wa { background: #25d366; }
+    .share-chip.is-x { background: #0f172a; }
+    .share-chip.is-mail { background: #64748b; }
   </style>
 </head>
 <body>
@@ -41,7 +132,7 @@
   <div class="container py-4" style="max-width: 960px;">
     <div class="text-center mb-4">
       <h1 class="h3 fw-bold mb-1">sarn-fun rabbit land</h1>
-      <p class="text-muted small mb-0" id="subtitle">สมุดรูปกระต่ายสำหรับสแกน QR Code</p>
+      <p class="text-muted small mb-0" id="subtitle">🐰🐰🥕🥕🥕🐰🐰</p>
     </div>
 
     <div id="back-wrap" class="text-center mb-3 d-none">
@@ -53,10 +144,58 @@
     <div id="rabbit-list" class="row g-4 justify-content-center pb-4"></div>
   </div>
 
+  <!-- QR Code Popup Modal (สำหรับให้เครื่องอื่นสแกน หรือแชร์/บันทึกรูป QR) -->
+  <div class="modal fade" id="qrShareModal" tabindex="-1" aria-labelledby="qrModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 380px;">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-0 pb-1">
+          <div>
+            <h2 class="modal-title h5 fw-bold mb-0" id="qrModalTitle">QR Code</h2>
+            <div class="small text-muted" id="qrModalSubtitle"></div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+        </div>
+        <div class="modal-body text-center pt-2 pb-4 px-4">
+          <div class="qr-modal-box mb-3">
+            <div id="qrModalCanvasWrap"></div>
+          </div>
+          <p class="small text-muted mb-2">ให้โทรศัพท์เครื่องอื่นสแกน QR Code เพื่อเปิดโปรไฟล์ทันที</p>
+          <div class="qr-url-preview mb-3 font-monospace" id="qrModalUrl"></div>
+          <div class="d-grid gap-2">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-primary btn-sm rounded-pill fw-semibold flex-fill py-2" id="qrShareBtn">
+                <i class="fa-solid fa-qrcode me-1"></i> แชร์ QR code
+              </button>
+              <button type="button" class="btn btn-primary btn-sm rounded-pill fw-semibold flex-fill py-2" id="qrShareUrlBtn">
+                <i class="fa-solid fa-link me-1"></i> แชร์ link URL
+              </button>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm rounded-pill flex-fill" id="qrDownloadBtn">
+                <i class="fa-solid fa-download me-1"></i> บันทึกรูป QR
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill flex-fill" id="qrCopyBtn">
+                <i class="fa-regular fa-copy me-1"></i> คัดลอกลิงก์
+              </button>
+            </div>
+          </div>
+          <div class="share-channels-panel d-none" id="qrShareChannels">
+            <div class="small text-muted fw-semibold">เลือกช่องทางแชร์ลิงก์:</div>
+            <div class="share-channels-grid" id="qrShareChannelsGrid"></div>
+          </div>
+          <div class="small text-success fw-semibold mt-2 d-none" id="qrActionFeedback"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap 5 JS (สำหรับปุ่มแฮมเบอร์เกอร์ใน nav.html) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="swipe_navigation.js?v=20261230f" defer></script>
 
-  <script>
+  <script type="module">
+    import { loadRabbitsMerged } from "./firebase-config.js";
+
     // โหลด nav.html และไฮไลต์แท็บปัจจุบันอัตโนมัติ
     fetch("nav.html", { cache: "no-store" })
       .then((res) => res.text())
@@ -72,32 +211,398 @@
       })
       .catch((err) => console.error("Error loading nav:", err));
 
-    const FALLBACK_RABBITS = [
-      {
-        id: "rb-001",
-        name: "น้อง 001",
-        breed: "MU mix unknow",
-        gender: "-",
-        color: "-",
-        motto: "พร้อมโชว์ตัวบน rabbit-world",
-        card_image: "images/cards/rb001.jpg"
+    const COLOR_LABELS = {
+      WHITE: "ขาว",
+      BLACK: "ดำ",
+      GRAY: "เทา",
+      BROWN: "น้ำตาล",
+      AGOUTI: "อะกูติ",
+      ORANGE: "ส้ม",
+      CREAM: "ครีม",
+      UNKNOWN: "ไม่ระบุ",
+      UNSPECIFIED: "ไม่ระบุ",
+      SELF_BLACK: "ดำสนิท",
+      SELF_BLUE: "บลู",
+      SELF_CHOCOLATE: "ช็อกโกแลต",
+      SELF_LILAC: "ไลแลค",
+      SELF_WHITE_BEW: "ขาวตาฟ้า",
+      SELF_WHITE_REW: "ขาวตาแดง",
+      AGOUTI_CHESTNUT: "เชสต์นัต",
+      AGOUTI_CHINCHILLA: "ชินชิลล่า",
+      AGOUTI_OPAL: "โอปอล",
+      AGOUTI_LYNX: "ลินซ์",
+      AGOUTI_SQUIRREL: "สควีเรล",
+      SHADED_TORTOISESHELL: "ทอร์ต",
+      SHADED_SABLE_POINT: "เซเบิลพอยต์",
+      SHADED_SIAMESE_SABLE: "สยามเซเบิล",
+      SHADED_SMOKE_PEARL: "สโมกเพิร์ล",
+      TAN_OTTER: "ออตเตอร์",
+      TAN_SILVER_MARTEN: "ซิลเวอร์มาร์เทน",
+      TAN_TAN: "แทน",
+      AOV_ORANGE: "ส้มสด",
+      AOV_FAWN: "ฟางข้าว",
+      AOV_CREAM: "ครีมอ่อน",
+      AOV_HIMALAYAN: "หิมาลายัน",
+      AOV_STEEL: "สตีล",
+      MARKED_BROKEN: "ลายด่าง",
+      MARKED_DUTCH: "ดัตช์",
+      MARKED_HOTOT: "ฮอตอต"
+    };
+
+    const PATTERN_LABELS = {
+      SOLID: "สีพื้น",
+      BROKEN_BLANKET: "ลายผ้าห่ม (Blanket)",
+      BROKEN_SPOTTED: "ลายจุด (Spotted)",
+      BROKEN_CHARLIE: "Charlie",
+      BROKEN_BOOTED: "Booted",
+      DUTCH: "ดัตช์ (Dutch)",
+      DUTCH_CLASSIC: "ดัตช์ (Dutch)",
+      HARLEQUIN: "ฮาร์เลควิน",
+      HIMALAYAN: "หิมาลายัน",
+      LOP_EAR: "หูตก",
+      MULTI: "หลายลาย",
+      SPOT_ENGLISH_SPOT: "English Spot",
+      SPOT_CHECKERED: "Checkered",
+      POINTED_EARS: "แต้มหู",
+      POINTED_FEET: "แต้มเท้า",
+      POINTED_NOSE: "แต้มจมูก",
+      POINTED_BACK_STRIPE: "แถบหลัง",
+      OTHER_TRI_HARLEQUIN: "Tri/Harlequin",
+      OTHER_HOTOT: "Hotot",
+      OTHER_TAN_OTTER: "Tan/Otter"
+    };
+
+    const FALLBACK_DATA = {
+      meta: {
+        default_breed_fallback: "MU mix unknow",
+        breed_enum: {
+          ND: "Netherland Dwarf (เนเธอร์แลนด์ ดวอร์ฟ)",
+          TI: "Thai (ไทย)",
+          MU: "MU mix unknow"
+        }
+      },
+      items: [
+        {
+          id: "sarn-fun:rb-001",
+          rabbit_id: "rb-001",
+          name: "โคนี่",
+          breed_enum: "ND",
+          gender: "-",
+          color_enum: "WHITE",
+          pattern_enums: ["BROKEN_BLANKET"],
+          motto: "พร้อมโชว์ตัวบน rabbit-world",
+          card_image: "images/cards/rb001.jpg",
+          visibility: "public"
+        }
+      ]
+    };
+
+    function escapeHtml(val = "") {
+      return String(val)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function resolveBreed(r, meta) {
+      const code = String(r.breed_enum || "").trim();
+      const map = meta.breed_enum || {};
+      if (code && map[code]) return map[code];
+      if (r.breed) return r.breed;
+      return meta.default_breed_fallback || "MU mix unknow";
+    }
+
+    function resolveColor(r) {
+      const code = String(r.color_enum || "").trim();
+      if (code) return COLOR_LABELS[code] || code;
+      return r.color || "";
+    }
+
+    function renderPriceBadge(price) {
+      if (!price || !price.status) return "";
+      const status = String(price.status).toUpperCase();
+      const amount = price.amount;
+      const formatted = amount !== null && amount !== undefined && amount !== ""
+        ? `${Number(amount).toLocaleString("th-TH")} ${price.currency === "THB" || !price.currency ? "บาท" : escapeHtml(price.currency)}`
+        : "";
+
+      if (status === "FOR_SALE") {
+        return `<span class="badge text-bg-success rounded-pill">${formatted ? `เปิดขาย · ${formatted}` : "เปิดขาย"}</span>`;
       }
-    ];
+      if (status === "RESERVED") {
+        return `<span class="badge text-bg-warning text-dark rounded-pill">จองแล้ว</span>`;
+      }
+      if (status === "CONTACT") {
+        return `<span class="badge text-bg-info text-dark rounded-pill">สอบถามราคา</span>`;
+      }
+      if (status === "NOT_FOR_SALE") {
+        return `<span class="badge text-bg-secondary rounded-pill">ไม่ได้เปิดขาย</span>`;
+      }
+      return "";
+    }
+
+    function formatBirthDate(dateStr) {
+      if (!dateStr) return "";
+      const parts = String(dateStr).split("-").map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return escapeHtml(dateStr);
+      const [y, m, d] = parts;
+      const birth = new Date(y, m - 1, d);
+      if (Number.isNaN(birth.getTime())) return escapeHtml(dateStr);
+
+      const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      return `${d} ${thaiMonths[m - 1]} ${y + 543}`;
+    }
+
+    function matchesTarget(r, targetId, targetChip) {
+      if (targetId) {
+        const q = targetId.trim().toLowerCase();
+        const fullId = String(r.id || "").trim().toLowerCase();
+        const shortId = String(r.rabbit_id || "").trim().toLowerCase();
+        return fullId === q || shortId === q;
+      }
+      if (targetChip) {
+        const qChip = targetChip.replace(/\D+/g, "").slice(0, 15);
+        const rChip = String(r.microchip || "").replace(/\D+/g, "").slice(0, 15);
+        return Boolean(qChip && rChip && qChip === rChip);
+      }
+      return true;
+    }
+
+    function buildCanonicalRabbitUrl(r) {
+      const linkId = String(r.id || r.rabbit_id || "").trim();
+      const encodedId = encodeURIComponent(linkId).replace(/%3A/gi, ":");
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        return new URL(`rabbit.html?id=${encodedId}`, location.href).href;
+      }
+      if (r.qr_code && r.qr_code.target_url) return r.qr_code.target_url;
+      return `https://www.rabbitworld.click/rabbit.html?id=${encodedId}`;
+    }
+
+    let activeQrState = null;
+    let qrModalInstance = null;
+
+    function showQrFeedback(msg) {
+      const fb = document.getElementById("qrActionFeedback");
+      if (!fb) return;
+      fb.textContent = msg;
+      fb.classList.remove("d-none");
+      clearTimeout(fb._timer);
+      fb._timer = setTimeout(() => fb.classList.add("d-none"), 2200);
+    }
+
+    function buildQrCardCanvas(qrWrap, name, displayId) {
+      const srcCanvas = qrWrap.querySelector("canvas");
+      const srcImg = qrWrap.querySelector("img");
+      const out = document.createElement("canvas");
+      const pad = 24;
+      const qrSize = 240;
+      const footerH = 56;
+      out.width = qrSize + pad * 2;
+      out.height = qrSize + pad * 2 + footerH;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+
+      if (srcCanvas) {
+        ctx.drawImage(srcCanvas, pad, pad, qrSize, qrSize);
+      } else if (srcImg && srcImg.complete) {
+        ctx.drawImage(srcImg, pad, pad, qrSize, qrSize);
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 18px 'Segoe UI', Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(name || displayId, out.width / 2, qrSize + pad + 26);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "13px 'Segoe UI', Tahoma, sans-serif";
+      ctx.fillText(`sarn-fun rabbit land · ${displayId}`, out.width / 2, qrSize + pad + 46);
+      return out;
+    }
+
+    function openQrPopup(rabbit) {
+      const modalEl = document.getElementById("qrShareModal");
+      const titleEl = document.getElementById("qrModalTitle");
+      const subEl = document.getElementById("qrModalSubtitle");
+      const wrapEl = document.getElementById("qrModalCanvasWrap");
+      const urlEl = document.getElementById("qrModalUrl");
+      const fbEl = document.getElementById("qrActionFeedback");
+      const channelsEl = document.getElementById("qrShareChannels");
+      if (!modalEl || !wrapEl) return;
+
+      const displayId = rabbit.rabbit_id || rabbit.id || "";
+      const name = rabbit.name || displayId;
+      const targetUrl = buildCanonicalRabbitUrl(rabbit);
+
+      titleEl.textContent = `QR Code — ${name}`;
+      subEl.textContent = displayId ? `รหัส: ${displayId}` : "";
+      urlEl.textContent = targetUrl;
+      if (fbEl) fbEl.classList.add("d-none");
+      if (channelsEl) channelsEl.classList.add("d-none");
+
+      wrapEl.innerHTML = "";
+      if (typeof window.QRCode === "function") {
+        new window.QRCode(wrapEl, {
+          text: targetUrl,
+          width: 220,
+          height: 220,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: window.QRCode.CorrectLevel ? window.QRCode.CorrectLevel.M : undefined
+        });
+      } else {
+        wrapEl.innerHTML = `<div class="text-danger small p-3">ไม่สามารถโหลดตัวสร้าง QR Code ได้</div>`;
+      }
+
+      activeQrState = { name, displayId, url: targetUrl, wrapEl };
+
+      if (window.bootstrap && window.bootstrap.Modal) {
+        qrModalInstance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+        qrModalInstance.show();
+      }
+    }
+
+    function bindQrModalActions() {
+      const shareQrBtn = document.getElementById("qrShareBtn");
+      const shareUrlBtn = document.getElementById("qrShareUrlBtn");
+      const downloadBtn = document.getElementById("qrDownloadBtn");
+      const copyBtn = document.getElementById("qrCopyBtn");
+
+      function triggerQrDownload(name, displayId, wrapEl) {
+        const canvas = buildQrCardCanvas(wrapEl, name, displayId);
+        const a = document.createElement("a");
+        a.download = `qr-${String(displayId || "rabbit").replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
+      }
+
+      // 1) ปุ่ม "แชร์ QR code" — แชร์ไฟล์รูปภาพ QR Code (PNG) โดยตรง
+      if (shareQrBtn) {
+        shareQrBtn.addEventListener("click", async () => {
+          if (!activeQrState) return;
+          const { name, displayId, wrapEl } = activeQrState;
+          const shareTitle = `QR Code — ${name} (${displayId})`;
+
+          try {
+            const canvas = buildQrCardCanvas(wrapEl, name, displayId);
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+            if (blob && typeof File === "function" && navigator.canShare) {
+              const fileName = `qr-${String(displayId || "rabbit").replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
+              const file = new File([blob], fileName, { type: "image/png" });
+              if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ title: shareTitle, files: [file] });
+                showQrFeedback("แชร์รูป QR Code เรียบร้อยแล้ว");
+                return;
+              }
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+
+          // Fallback บนเบราว์เซอร์ที่ไม่รองรับแชร์ไฟล์ภาพ (เช่น Desktop) -> ดาวน์โหลดรูป QR ให้ทันที
+          triggerQrDownload(name, displayId, wrapEl);
+          showQrFeedback("เบราว์เซอร์นี้ไม่รองรับแชร์ไฟล์ภาพโดยตรง — บันทึกรูป QR ให้แล้วครับ");
+        });
+      }
+
+      // 2) ปุ่ม "แชร์ link URL" — เรียกหน้าแชร์ของระบบ (Web Share API) หรือเปิดแถบช่องทางแชร์ (LINE / Facebook / WhatsApp / X / Email)
+      if (shareUrlBtn) {
+        shareUrlBtn.addEventListener("click", async () => {
+          if (!activeQrState) return;
+          const { name, displayId, url } = activeQrState;
+          const shareTitle = `${name} (${displayId}) — sarn-fun rabbit land`;
+          const shareText = `เปิดดูโปรไฟล์น้อง ${name} ได้ที่ลิงก์นี้`;
+
+          if (typeof navigator.share === "function") {
+            try {
+              await navigator.share({ title: shareTitle, text: shareText, url });
+              showQrFeedback("แชร์ลิงก์ URL เรียบร้อยแล้ว");
+              return;
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+
+          // Fallback บนเบราว์เซอร์เดสก์ท็อปที่ไม่รองรับ Web Share API -> เปิดแถบเลือกช่องทางแชร์ลิงก์จริง (ไม่สลับไปเป็นการ copy)
+          const channelsPanel = document.getElementById("qrShareChannels");
+          const channelsGrid = document.getElementById("qrShareChannelsGrid");
+          if (channelsPanel && channelsGrid) {
+            const encUrl = encodeURIComponent(url);
+            const encText = encodeURIComponent(`${shareText} ${url}`);
+            const encSubject = encodeURIComponent(shareTitle);
+            channelsGrid.innerHTML = `
+              <a class="share-chip is-line" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encUrl}">
+                <i class="fa-brands fa-line"></i> LINE
+              </a>
+              <a class="share-chip is-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encUrl}">
+                <i class="fa-brands fa-facebook-f"></i> Facebook
+              </a>
+              <a class="share-chip is-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encText}">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+              </a>
+              <a class="share-chip is-x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encUrl}">
+                <i class="fa-brands fa-x-twitter"></i> X
+              </a>
+              <a class="share-chip is-mail" href="mailto:?subject=${encSubject}&body=${encText}">
+                <i class="fa-regular fa-envelope"></i> Email
+              </a>
+            `;
+            channelsPanel.classList.toggle("d-none");
+          }
+        });
+      }
+
+      if (downloadBtn) {
+        downloadBtn.addEventListener("click", () => {
+          if (!activeQrState) return;
+          const { name, displayId, wrapEl } = activeQrState;
+          triggerQrDownload(name, displayId, wrapEl);
+          showQrFeedback("บันทึกรูป QR Code เรียบร้อยแล้ว");
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          if (!activeQrState) return;
+          try {
+            await navigator.clipboard.writeText(activeQrState.url);
+            showQrFeedback("คัดลอกลิงก์โปรไฟล์แล้ว!");
+          } catch (_) {
+            showQrFeedback("ไม่สามารถคัดลอกอัตโนมัติได้");
+          }
+        });
+      }
+    }
+
+    bindQrModalActions();
 
     async function render() {
-      const targetId = new URLSearchParams(location.search).get("id");
+      const params = new URLSearchParams(location.search);
+      const targetId = params.get("id");
+      const targetChip = params.get("chip");
+      const isSingle = Boolean(targetId || targetChip);
+
       const container = document.getElementById("rabbit-list");
       const backWrap = document.getElementById("back-wrap");
       const subtitle = document.getElementById("subtitle");
 
-      let list = FALLBACK_RABBITS;
+      let meta = FALLBACK_DATA.meta;
+      let list = FALLBACK_DATA.items;
       try {
-        const res = await fetch("./rabbits.json", { cache: "no-store" });
-        if (res.ok) list = await res.json();
+        const merged = await loadRabbitsMerged({ includePrivate: false });
+        if (merged.meta) meta = { ...meta, ...merged.meta };
+        if (Array.isArray(merged.items) && merged.items.length) {
+          list = merged.items;
+        }
       } catch (_) {}
 
-      const items = targetId ? list.filter((r) => r.id === targetId) : list;
-      if (targetId) {
+      const visibleList = list.filter((r) => !r.visibility || r.visibility === "public");
+      const items = isSingle
+        ? visibleList.filter((r) => matchesTarget(r, targetId, targetChip))
+        : visibleList;
+
+      if (isSingle) {
         backWrap.classList.remove("d-none");
         subtitle.textContent = "โปรไฟล์ประจำตัวน้องกระต่าย";
       }
@@ -107,34 +612,112 @@
         return;
       }
 
-      const colClass = targetId ? "col-12 col-md-7 single-view" : "col-12 col-sm-6 col-lg-4";
-      container.innerHTML = items.map((r) => {
+      const colClass = isSingle ? "col-12 col-md-8 single-view" : "col-12 col-sm-6 col-lg-4";
+      container.innerHTML = items.map((r, idx) => {
         const imgSrc = r.card_image || r.photo_url || "";
+        const displayId = r.rabbit_id || r.id || "";
+        const linkId = r.id || r.rabbit_id || "";
+        const encodedLinkId = encodeURIComponent(linkId).replace(/%3A/gi, ":");
+        const breedText = resolveBreed(r, meta);
+        const colorText = resolveColor(r);
+        const patterns = Array.isArray(r.pattern_enums) ? r.pattern_enums.filter(Boolean) : [];
+        const priceBadge = renderPriceBadge(r.price);
+        const birthText = formatBirthDate(r.birth_date);
+        const microchip = String(r.microchip || "").trim();
+        const traits = Array.isArray(r.special_traits) ? r.special_traits.filter(Boolean) : [];
+        const temperament = Array.isArray(r.temperament) ? r.temperament.filter(Boolean) : [];
+        const diet = r.diet && typeof r.diet === "object" ? r.diet : null;
+        const dietTreats = diet && Array.isArray(diet.treats) ? diet.treats.filter(Boolean) : [];
+
         return `
           <div class="${colClass}">
             <div class="card rabbit-card shadow-sm h-100">
-              ${imgSrc ? `<img src="${imgSrc}" alt="${r.name}" class="rabbit-img" onerror="this.style.display='none'">` : ""}
+              ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(r.name || displayId)}" class="rabbit-img" onerror="this.style.display='none'">` : ""}
               <div class="card-body d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h2 class="h5 fw-bold mb-0">${r.name}</h2>
-                  <span class="badge text-bg-light border text-secondary">${r.id}</span>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <div>
+                    <h2 class="h5 fw-bold mb-1">${escapeHtml(r.name || displayId)}</h2>
+                    ${priceBadge}
+                  </div>
+                  <span class="badge text-bg-light border text-secondary">${escapeHtml(displayId)}</span>
                 </div>
+
                 <p class="small text-muted mb-1">
-                  <strong>พันธุ์:</strong> ${r.breed || "MU mix unknow"}
-                  ${r.gender ? ` | <strong>เพศ:</strong> ${r.gender}` : ""}
+                  <strong>พันธุ์:</strong> ${escapeHtml(breedText)}
+                  ${r.gender && r.gender !== "-" ? ` | <strong>เพศ:</strong> ${escapeHtml(r.gender)}` : ""}
                 </p>
-                ${r.color ? `<p class="small text-muted mb-1"><strong>สี:</strong> ${r.color}</p>` : ""}
-                ${r.motto ? `<p class="small flex-grow-1 mb-3">${r.motto}</p>` : `<div class="flex-grow-1"></div>`}
-                ${!targetId ? `
-                  <a href="?id=${encodeURIComponent(r.id)}" class="btn btn-primary btn-sm rounded-pill w-100">
-                    <i class="fa-solid fa-qrcode me-1"></i> ลิงก์ QR รายตัว
-                  </a>
+                ${birthText ? `<p class="small text-muted mb-1"><strong>วันเกิด:</strong> ${birthText}</p>` : ""}
+                ${colorText ? `<p class="small text-muted mb-1"><strong>สี:</strong> ${escapeHtml(colorText)}</p>` : ""}
+                ${patterns.length ? `
+                  <div class="d-flex flex-wrap gap-1 mb-2">
+                    ${patterns.map((p) => `<span class="trait-pill">${escapeHtml(PATTERN_LABELS[p] || p)}</span>`).join("")}
+                  </div>
                 ` : ""}
+                ${r.motto ? `<p class="small mb-2">${escapeHtml(r.motto)}</p>` : ""}
+
+                ${isSingle ? `
+                  ${microchip ? `
+                    <div class="profile-section">
+                      <div class="small text-muted mb-1"><strong><i class="fa-solid fa-microchip me-1 text-primary"></i>ไมโครชิป</strong></div>
+                      <span class="chip-pill font-monospace">${escapeHtml(microchip)}</span>
+                    </div>
+                  ` : ""}
+
+                  ${traits.length ? `
+                    <div class="profile-section">
+                      <div class="small text-muted mb-1"><strong><i class="fa-solid fa-star me-1 text-warning"></i>จุดเด่น</strong></div>
+                      <div class="d-flex flex-wrap gap-1">
+                        ${traits.map((t) => `<span class="trait-pill">${escapeHtml(t)}</span>`).join("")}
+                      </div>
+                    </div>
+                  ` : ""}
+
+                  ${temperament.length ? `
+                    <div class="profile-section">
+                      <div class="small text-muted mb-1"><strong><i class="fa-solid fa-heart me-1 text-danger"></i>นิสัย</strong></div>
+                      <div class="d-flex flex-wrap gap-1">
+                        ${temperament.map((t) => `<span class="trait-pill">${escapeHtml(t)}</span>`).join("")}
+                      </div>
+                    </div>
+                  ` : ""}
+
+                  ${diet && (diet.staple || dietTreats.length || diet.notes) ? `
+                    <div class="profile-section">
+                      <div class="small text-muted mb-1"><strong><i class="fa-solid fa-carrot me-1 text-success"></i>อาหารและการดูแล</strong></div>
+                      ${diet.staple ? `<p class="small mb-1"><strong>อาหารหลัก:</strong> ${escapeHtml(diet.staple)}</p>` : ""}
+                      ${dietTreats.length ? `<p class="small mb-1"><strong>ของโปรด:</strong> ${dietTreats.map(escapeHtml).join(", ")}</p>` : ""}
+                      ${diet.notes ? `<p class="small text-muted mb-0"><strong>หมายเหตุ:</strong> ${escapeHtml(diet.notes)}</p>` : ""}
+                    </div>
+                  ` : ""}
+
+                  <div class="profile-section">
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill w-100 fw-semibold" data-qr-idx="${idx}">
+                      <i class="fa-solid fa-qrcode me-1"></i> แสดง / แชร์ QR Code
+                    </button>
+                  </div>
+                ` : `
+                  <div class="flex-grow-1"></div>
+                  <div class="card-action-row">
+                    <a href="rabbit.html?id=${encodedLinkId}" class="btn btn-primary btn-sm rounded-pill fw-semibold">
+                      <i class="fa-solid fa-paw me-1"></i> Profile
+                    </a>
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold" data-qr-idx="${idx}">
+                      <i class="fa-solid fa-qrcode me-1"></i> QR code
+                    </button>
+                  </div>
+                `}
               </div>
             </div>
           </div>
         `;
       }).join("");
+
+      container.querySelectorAll("[data-qr-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = items[Number(btn.getAttribute("data-qr-idx"))];
+          if (picked) openQrPopup(picked);
+        });
+      });
     }
     render();
   </script>

@@ -1,0 +1,239 @@
+/* ==========================================================================
+   SARN-FUN RABBIT LAND — 4-Page Circular Swipe Navigation Styles
+   - Zero-reload slide deck for 4 real pages (HTTP/HTTPS)
+   - Fixed bottom 4-dot equal-size tappable indicator above Safe Area
+   - Mobile/Tablet swipe active; Desktop keeps traditional nav + synced dots
+   ========================================================================== */
+
+:root {
+  --rw-nav-h: 56px;
+  --rw-dot-active: #0d6efd;
+  --rw-dot-active-glow: rgba(13, 110, 253, 0.32);
+  --rw-dot-inactive: #cbd5e1;
+  --rw-bar-bg: rgba(255, 255, 255, 0.92);
+  --rw-bar-border: rgba(203, 213, 225, 0.88);
+  --rw-bar-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+/* Embedded iframe mode: hide duplicate top navbar & bottom bar inside child panes */
+html.rw-embedded-pane #navigation-placeholder,
+html.rw-embedded-pane .rw-dot-bar,
+html.rw-embedded-pane .rw-swipe-hint {
+  display: none !important;
+}
+
+html.rw-embedded-pane body {
+  padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
+}
+
+/* Host Zero-Reload Deck Mode */
+html.rw-deck-host,
+html.rw-deck-host body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior-x: none;
+}
+
+.rw-deck-viewport {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - var(--rw-nav-h));
+  overflow: hidden;
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
+}
+
+.rw-deck-pane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rw-deck-pane.rw-pane-native {
+  padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+}
+
+.rw-deck-pane.is-active {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  z-index: 2;
+}
+
+.rw-deck-pane.is-entering,
+.rw-deck-pane.is-leaving {
+  visibility: visible;
+  pointer-events: none;
+}
+
+.rw-deck-pane.is-entering {
+  z-index: 3;
+}
+
+.rw-deck-pane.is-leaving {
+  z-index: 2;
+}
+
+.rw-deck-pane.is-animating {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+
+.rw-pane-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+/* MPA Fallback Mode (file://) body padding & subtle slide */
+body.rw-swipe-fallback {
+  padding-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+}
+
+@keyframes rwFallbackEnterRight {
+  from { opacity: 0.72; transform: translate3d(26px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rwFallbackEnterLeft {
+  from { opacity: 0.72; transform: translate3d(-26px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+html.rw-swipe-enter-left body { animation: rwFallbackEnterRight 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+html.rw-swipe-enter-right body { animation: rwFallbackEnterLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* ==========================================================================
+   Fixed Bottom 4-Dot Page Indicator (Equal-Size Tappable Dots)
+   ========================================================================== */
+.rw-dot-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1020;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--rw-bar-bg);
+  border: 1px solid var(--rw-bar-border);
+  box-shadow: var(--rw-bar-shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  user-select: none;
+}
+
+.rw-dot-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.rw-dot-btn:hover {
+  background: rgba(13, 110, 253, 0.08);
+}
+
+.rw-dot-btn:focus-visible {
+  outline: 2px solid var(--rw-dot-active);
+  outline-offset: 1px;
+}
+
+/* All 4 dots strictly equal size (10px x 10px) */
+.rw-dot-circle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rw-dot-inactive);
+  transition: background-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.rw-dot-btn.is-active .rw-dot-circle {
+  background: var(--rw-dot-active);
+  box-shadow: 0 0 0 4px var(--rw-dot-active-glow);
+}
+
+/* Subtle drag-feedback pill during horizontal swipe (mobile/tablet only) */
+.rw-swipe-hint {
+  position: fixed;
+  top: 50%;
+  z-index: 1025;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.92);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .rw-swipe-hint {
+    display: flex;
+  }
+  .rw-swipe-hint.is-left { right: 14px; }
+  .rw-swipe-hint.is-right { left: 14px; }
+  .rw-swipe-hint.is-visible { opacity: 1; transform: translateY(-50%) scale(1); }
+  .rw-swipe-hint.is-ready { background: rgba(13, 110, 253, 0.94); }
+}
+
+/* Compact spacing in landscape mobile */
+@media (max-width: 1024px) and (max-height: 460px) {
+  .rw-dot-bar {
+    bottom: 6px;
+    padding: 4px 10px;
+  }
+  .rw-dot-btn {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .rw-deck-pane.is-animating,
+  .rw-dot-circle,
+  .rw-dot-btn,
+  .rw-swipe-hint {
+    transition: none !important;
+  }
+  html.rw-swipe-enter-left body,
+  html.rw-swipe-enter-right body {
+    animation: none !important;
+  }
+}
